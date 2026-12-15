@@ -475,6 +475,8 @@ def render_runtime_script() -> str:
 
 
 def render_consent_banner() -> str:
+    if not GA_MEASUREMENT_ID and not ADSENSE_CLIENT:
+        return ""
     return """
 <div id=\"dc-consent\" class=\"dc-consent\" role=\"dialog\" aria-live=\"polite\" aria-label=\"Gestione consenso cookie\">
   <p>Usiamo cookie tecnici, analytics e advertising. In assenza di consenso, analytics e ads restano disattivati.</p>
@@ -496,7 +498,7 @@ def render_header_nav() -> str:
       <a href=\"/comuni/\">Comuni</a>
       <a href=\"/regioni/\">Regioni</a>
       <a href=\"/province/\">Province</a>
-      <a href=\"/docs\">API Docs</a>
+      <a href=\"/api/\">API Docs</a>
     </nav>
   </div>
 </header>
@@ -670,7 +672,7 @@ def build_home_html(comuni: List[Dict], generated_at: str) -> str:
   {slot_home_mid}
 
   <nav class=\"links\" aria-label=\"Link API\">
-    <a href=\"/docs\">Swagger Docs</a>
+    <a href=\"/api/\">Documentazione API</a>
     <a href=\"/redoc\">ReDoc</a>
     <a href=\"/openapi.json\">OpenAPI JSON</a>
     <a href=\"/api/v1/comuni.json\">API V1 Comuni</a>
@@ -789,7 +791,8 @@ def build_comune_html(
     sigla_prov = esc(c.get("sigla_provincia") or "")
     nome_prov = esc(c.get("nome_provincia") or c.get("provincia") or "")
     cod_prov = esc(c.get("codice_istat_provincia") or "")
-    tipo_prov = esc(c.get("tipo_provincia") or "")
+    _tipo_map = {"1.0":"Provincia","2.0":"Provincia autonoma","3.0":"Città metropolitana","4.0":"Libero consorzio comunale","5.0":"Ente di decentramento regionale"}
+    tipo_prov = esc(_tipo_map.get(str(c.get("tipo_provincia") or ""), c.get("tipo_provincia") or ""))
     nome_reg = esc(c.get("nome_regione") or c.get("regione") or "")
     cod_reg = esc(c.get("codice_istat_regione") or "")
     nome_ripartizione = esc(c.get("nome_ripartizione") or "")
@@ -1079,7 +1082,7 @@ def build_comune_html(
         const wdirs = ['N','NE','E','SE','S','SO','O','NO'];
         const wdir = wdirs[Math.round((cw.winddirection||0)/45)%8];
         const wcode = cw.weathercode || 0;
-        const icon = wcode===0?'SOLE':wcode<=3?'NUVOLE':wcode<=48?'FOSCHIA':wcode<=67?'PIOGGIA':wcode<=77?'NEVE':wcode<=82?'PIOGGIA':'TEMPORALE';
+        const icon = wcode===0?(cw.is_day?'SOLE':'SERENO'):wcode<=3?'NUVOLE':wcode<=48?'FOSCHIA':wcode<=67?'PIOGGIA':wcode<=77?'NEVE':wcode<=82?'PIOGGIA':'TEMPORALE';
         let fcHtml = '';
         const dates = (daily.time||[]).slice(0,7);
         const tmax = daily.temperature_2m_max||[];
@@ -1104,7 +1107,7 @@ def build_comune_html(
     document.getElementById('meteo-body').innerHTML = '<p style="color:#94a3b8;font-size:.9rem">Coordinate non disponibili per il meteo.</p>';
   }}
 
-  fetch(`/api/v1/context/${{encodeURIComponent(nomeComune)}}`)
+  fetch(`https://it.wikipedia.org/api/rest_v1/page/summary/${{encodeURIComponent(nomeComune)}}`)
     .then(r => r.ok ? r.json() : null)
     .then(data => {{
       if (!data || !data.extract) {{
