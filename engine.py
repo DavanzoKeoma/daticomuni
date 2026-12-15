@@ -826,7 +826,7 @@ def build_comune_html(
     def pct(v): return f"{100*v/pop:.1f}".replace(".", ",") if pop and v is not None else "N/D"
     age_block = ""
     if c.get("pop_0_14") is not None:
-        age_block = (f"<p>Struttura per età (ISTAT 1/1/2025): 0-14 anni <strong>{format_int(c['pop_0_14'])}</strong> ({pct(c['pop_0_14'])}%), "
+        age_block = (f"<p>Struttura per età (ISTAT 1/1/2026, stima): 0-14 anni <strong>{format_int(c['pop_0_14'])}</strong> ({pct(c['pop_0_14'])}%), "
                      f"15-64 anni <strong>{format_int(c['pop_15_64'])}</strong> ({pct(c['pop_15_64'])}%), "
                      f"65 anni e più <strong>{format_int(c['pop_65_plus'])}</strong> ({pct(c['pop_65_plus'])}%). "
                      f"Maschi {format_int(c.get('pop_maschi'))}, femmine {format_int(c.get('pop_femmine'))}.</p>")
@@ -834,6 +834,34 @@ def build_comune_html(
     if c.get("_rank_pop"):
         rank_block = (f"<p>Posizione nazionale per popolazione: <strong>{format_int(c['_rank_pop'])}°</strong> su 7.896 comuni "
                       f"(percentile {str(c['_percentile']).replace('.', ',')}).</p>")
+    trend_block = ""
+    if c.get("popolazione_2025") and pop:
+        delta = pop - c["popolazione_2025"]
+        segno = "+" if delta > 0 else ""
+        trend_block = (f"<p>Popolazione al 1/1/2026 (stima ISTAT): <strong>{format_int(pop)}</strong> abitanti, "
+                       f"{segno}{format_int(delta)} rispetto al 1/1/2025 ({format_int(c['popolazione_2025'])}).</p>")
+    if c.get("eta_media") is not None:
+        trend_block += f"<p>Età media: <strong>{str(c['eta_media']).replace('.', ',')} anni</strong>"
+        if c.get("indice_vecchiaia") is not None:
+            trend_block += f" · Indice di vecchiaia: <strong>{str(c['indice_vecchiaia']).replace('.', ',')}</strong> over 65 ogni 100 under 15"
+        trend_block += ".</p>"
+    ist_rows = []
+    if c.get("sindaco"): ist_rows.append(f"<p>Sindaco: <strong>{esc(c['sindaco'])}</strong> (IndicePA)</p>")
+    if c.get("indirizzo_municipio") or c.get("cap"):
+        ist_rows.append(f"<p>Municipio: {esc(c.get('indirizzo_municipio') or '')}{(', ' + esc(c['cap'])) if c.get('cap') else ''} {esc(c['nome'])}</p>")
+    if c.get("pec"): ist_rows.append(f'<p>PEC: <a href="mailto:{esc(c["pec"])}">{esc(c["pec"])}</a></p>')
+    if c.get("sito_istituzionale"):
+        sito = c["sito_istituzionale"]
+        href = sito if sito.startswith("http") else "https://" + sito
+        ist_rows.append(f'<p>Sito istituzionale: <a href="{esc(href)}" rel="noopener noreferrer" target="_blank">{esc(sito)}</a></p>')
+    if c.get("codice_fiscale_ente"): ist_rows.append(f"<p>Codice fiscale ente: {esc(c['codice_fiscale_ente'])} · Codice IPA: {esc(c.get('codice_ipa') or 'N/D')}</p>")
+    ist_block = ('<section class="section"><h2>Istituzioni e contatti</h2>' + "".join(ist_rows) + "</section>") if ist_rows else ""
+    faq_block = f"""<section class="section"><h2>Domande frequenti</h2>
+        <p><strong>Quanti abitanti ha {esc(c['nome'])}?</strong> {format_int(pop)} abitanti al 1/1/2026 (stima ISTAT).</p>
+        <p><strong>In che provincia si trova {esc(c['nome'])}?</strong> In provincia di {esc(c.get('nome_provincia') or '')}, regione {esc(c.get('nome_regione') or '')}.</p>
+        <p><strong>Qual è il codice ISTAT di {esc(c['nome'])}?</strong> {esc(c['codice_istat'])}; codice catastale {esc(c.get('codice_catastale') or 'N/D')}.</p>
+        {f"<p><strong>Chi è il sindaco di {esc(c['nome'])}?</strong> {esc(c['sindaco'])} (IndicePA).</p>" if c.get('sindaco') else ""}
+      </section>"""
     pop_tier = c.get("popolazione") or 0
     c["_tier"] = "A" if pop_tier >= 5000 else ("B" if pop_tier >= 1000 else "C")
     canonical = comune_abs_url(slug)
@@ -1010,8 +1038,11 @@ def build_comune_html(
         <p>Codice ISTAT: <strong>{istat}</strong>{(' · Codice catastale: <strong>' + catastale + '</strong>') if catastale else ''}.</p>
         {age_block}
         {rank_block}
+        {trend_block}
       </section>
 
+      {ist_block}
+      {faq_block}
       <section class=\"section\" id=\"servizi\">
         <h2>Servizi e API</h2>
         <p>Questa pagina integra dataset consolidati ed endpoint versionati daticomuni.it.</p>
@@ -1423,7 +1454,8 @@ def generate(force: bool = False):
                codice_istat_provincia, tipo_provincia, nome_regione, codice_istat_regione,
                nome_ripartizione, codice_ripartizione, altitudine_media,
                nuts_1, nuts_2, nuts_3, stato, data_istituzione, data_cessazione,
-               fonte, licenza, ultimo_aggiornamento, pop_maschi, pop_femmine, pop_0_14, pop_15_64, pop_65_plus, capoluogo
+               fonte, licenza, ultimo_aggiornamento, pop_maschi, pop_femmine, pop_0_14, pop_15_64, pop_65_plus, capoluogo,
+               popolazione_2025, eta_media, indice_vecchiaia, sindaco, pec, cap, indirizzo_municipio, sito_istituzionale, codice_ipa, codice_fiscale_ente
         FROM comuni
         ORDER BY nome
         """
