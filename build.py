@@ -31,3 +31,60 @@ for r in rows:
 (pathlib.Path(os.environ["DIST"])/"api/v1/comuni.json").write_text(
     json.dumps({"fonte":"ISTAT","licenza":"CC BY 4.0","comuni":idx}, ensure_ascii=False))
 print("BUILD OK", len(rows))
+
+# --- API documentation page + OpenAPI spec (static) ---
+api_dir = pathlib.Path(os.environ["DIST"]) / "api"
+api_dir.mkdir(parents=True, exist_ok=True)
+openapi = {
+  "openapi": "3.1.0",
+  "info": {"title": "DatiComuni.it API", "version": "1.0.0",
+           "description": "Static JSON API for all 7,896 Italian municipalities. ISTAT data, CC BY 4.0. No key required.",
+           "license": {"name": "CC BY 4.0", "url": "https://creativecommons.org/licenses/by/4.0/"}},
+  "servers": [{"url": "https://daticomuni.it"}],
+  "paths": {
+    "/api/v1/comuni.json": {"get": {"summary": "Index of all municipalities",
+      "operationId": "listComuni",
+      "responses": {"200": {"description": "Index with codice_istat, nome, provincia, regione, popolazione"}}}},
+    "/api/v1/comuni/{codice_istat}.json": {"get": {"summary": "One municipality by ISTAT code",
+      "operationId": "getComune",
+      "parameters": [{"name": "codice_istat", "in": "path", "required": True,
+                      "schema": {"type": "string", "pattern": "^[0-9]{6}$"},
+                      "example": "058091"}],
+      "responses": {"200": {"description": "Full municipality record: population, area, coordinates, cadastral code, NUTS, age structure"}}}}
+  }
+}
+(api_dir / "openapi.json").write_text(json.dumps(openapi, ensure_ascii=False, indent=1))
+(api_dir / "index.html").write_text("""<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API comuni italiani | DatiComuni.it</title>
+<meta name="description" content="API JSON gratuita per tutti i 7.896 comuni italiani: codice ISTAT, popolazione, superficie, coordinate, codice catastale. Dati ISTAT CC BY 4.0, nessuna chiave richiesta.">
+<link rel="canonical" href="https://daticomuni.it/api/">
+<style>body{font-family:system-ui,sans-serif;max-width:860px;margin:40px auto;padding:0 20px;line-height:1.55;color:#1d2939}code{background:#eef4ff;padding:2px 6px;border-radius:6px}pre{background:#0b4a6f;color:#fff;padding:14px;border-radius:10px;overflow:auto}a{color:#1d4ed8}</style>
+</head><body>
+<h1>API DatiComuni.it</h1>
+<p>API JSON statica e gratuita per tutti i <strong>7.896 comuni italiani</strong>. Dati ISTAT (elenco comuni 01/01/2026, popolazione POSAS 1/1/2025), licenza CC BY 4.0. Nessuna chiave, nessun rate limit applicativo: i file sono serviti da CDN.</p>
+<h2>Endpoint</h2>
+<p><code>GET /api/v1/comuni.json</code> — indice completo: codice ISTAT, nome, provincia, regione, popolazione.</p>
+<p><code>GET /api/v1/comuni/{codice_istat}.json</code> — scheda completa di un comune.</p>
+<pre>curl https://daticomuni.it/api/v1/comuni/058091.json</pre>
+<h2>Esempio di risposta</h2>
+<pre>{
+  "codice_istat": "058091",
+  "nome": "Roma",
+  "nome_provincia": "Roma",
+  "sigla_provincia": "RM",
+  "nome_regione": "Lazio",
+  "popolazione": 2747290,
+  "superficie": 1288.19,
+  "latitudine": 41.8853,
+  "longitudine": 12.4608,
+  "codice_catastale": "H501",
+  "pop_0_14": 324917,
+  "pop_15_64": 1763502,
+  "pop_65_plus": 658871
+}</pre>
+<h2>Per agenti AI e pipeline</h2>
+<p>Specifica OpenAPI: <a href="/api/openapi.json">/api/openapi.json</a>. Per ricerca per nome, filtri per regione/provincia/popolazione e output pronto per dataset, usa l'Actor Apify <strong>Italian Municipalities Data (ISTAT)</strong> di davanzo_keoma: paghi solo i risultati restituiti.</p>
+<p><a href="/">← DatiComuni.it</a></p>
+</body></html>""")
+print("API DOCS OK")
