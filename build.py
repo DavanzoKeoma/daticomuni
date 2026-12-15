@@ -88,3 +88,39 @@ openapi = {
 <p><a href="/">← DatiComuni.it</a></p>
 </body></html>""")
 print("API DOCS OK")
+
+# --- Legal pages (real content, replaces home-clone fallbacks) ---
+dist = pathlib.Path(os.environ["DIST"])
+def legal_page(filename, title, body):
+    (dist / filename).write_text(f"""<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} | DatiComuni.it</title>
+<link rel="canonical" href="https://daticomuni.it/{filename}">
+<style>body{{font-family:system-ui,sans-serif;max-width:820px;margin:40px auto;padding:0 20px;line-height:1.6;color:#1d2939}}a{{color:#1d4ed8}}</style>
+</head><body><h1>{title}</h1>{body}
+<p><a href="/">← DatiComuni.it</a></p></body></html>""")
+
+legal_page("privacy.html", "Privacy policy", """
+<p>DatiComuni.it è un sito statico di dati aperti sui comuni italiani, gestito da Keoma Davanzo (Jesolo, VE). Contatto: <a href="mailto:keomadavanzo@gmail.com">keomadavanzo@gmail.com</a>.</p>
+<p>Il sito non richiede registrazione e non raccoglie dati personali tramite moduli. L'hosting su Cloudflare Pages può registrare log tecnici (indirizzo IP, user agent, pagine richieste) per sicurezza e funzionamento, secondo le policy di Cloudflare.</p>
+<p>Le pagine dei comuni caricano le previsioni meteo dal browser dell'utente verso Open-Meteo (api.open-meteo.com), che riceve l'indirizzo IP del visitatore e le coordinate del comune visualizzato.</p>
+<p>Al momento non sono attivi strumenti di analytics né pubblicità di terze parti. Se verranno attivati, questa informativa e la cookie policy saranno aggiornate prima dell'attivazione.</p>
+<p>Per esercitare i diritti previsti dal GDPR (accesso, cancellazione, opposizione) scrivi all'indirizzo di contatto.</p>""")
+legal_page("cookie.html", "Cookie policy", """
+<p>DatiComuni.it non utilizza cookie di profilazione o di terze parti. Eventuali cookie tecnici possono essere impostati dall'infrastruttura Cloudflare per sicurezza e distribuzione dei contenuti.</p>
+<p>Se in futuro verranno introdotti analytics o pubblicità, saranno attivati solo previo consenso e questa pagina elencherà i cookie utilizzati.</p>""")
+legal_page("terms.html", "Termini di utilizzo", """
+<p>I dati pubblicati provengono da ISTAT (elenco comuni al 01/01/2026, popolazione POSAS al 1/1/2025) e sono distribuiti con licenza CC BY 4.0 con attribuzione della fonte.</p>
+<p>Il sito e l'API statica sono forniti "così come sono", senza garanzia di accuratezza o continuità. Per usi ufficiali fai riferimento alle fonti ISTAT originali.</p>
+<p>L'accesso automatizzato all'API statica è consentito entro limiti di uso corretto; per ricerca, filtri e output in blocco è disponibile l'Actor Apify "Italian Municipalities Data (ISTAT)".</p>""")
+legal_page("contact.html", "Contatti", """
+<p>Per segnalazioni su dati, API o collaborazioni: <a href="mailto:keomadavanzo@gmail.com">keomadavanzo@gmail.com</a>.</p>""")
+legal_page("note-legali.html", "Note legali", """
+<p>DatiComuni.it è un progetto indipendente di Keoma Davanzo e non è affiliato a ISTAT, ai comuni o ad altre amministrazioni pubbliche. I nomi e i codici dei comuni sono dati pubblici.</p>
+<p>Fonte dati: ISTAT, licenza CC BY 4.0. Meteo: Open-Meteo.</p>""")
+legal_page("licenza.html", "Licenza dati", """
+<p>I dati ISTAT ripubblicati su DatiComuni.it e nella sua API sono disponibili con licenza <a href="https://creativecommons.org/licenses/by/4.0/deed.it">Creative Commons Attribuzione 4.0 (CC BY 4.0)</a>: puoi riutilizzarli citando la fonte ISTAT.</p>""")
+legal_page("partner.html", "Partner", """
+<p>Per integrazioni dati, spazi informativi o collaborazioni sul progetto DatiComuni.it scrivi a <a href="mailto:keomadavanzo@gmail.com">keomadavanzo@gmail.com</a>.</p>""")
+(dist / "api.html").write_text('<!doctype html><html lang="it"><head><meta charset="utf-8"><title>API | DatiComuni.it</title><link rel="canonical" href="https://daticomuni.it/api/"><meta http-equiv="refresh" content="0; url=/api/"></head><body><p><a href="/api/">Documentazione API DatiComuni.it</a></p></body></html>')
+print("LEGAL OK")

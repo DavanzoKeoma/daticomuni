@@ -129,7 +129,7 @@ def render_footer(update_fallback: str) -> str:
         <div class=\"transparency-row\">Origine dati: ecosistema daticomuni.it</div>
         <div class=\"transparency-row\">Licenza: <a href=\"/licenza.html\">CC BY 4.0</a></div>
         <div class=\"transparency-row\">Registrar: <a href=\"https://www.register.it\" rel=\"noopener noreferrer\" target=\"_blank\">Register.it</a></div>
-        <div class=\"transparency-row\">Host: <a href=\"https://www.hetzner.com\" rel=\"noopener noreferrer\" target=\"_blank\">Hetzner.com</a></div>
+        <div class=\"transparency-row\">Host: <a href=\"https://www.cloudflare.com\" rel=\"noopener noreferrer\" target=\"_blank\">Cloudflare Pages</a></div>
       </div>
     </div>
 
@@ -147,11 +147,11 @@ def render_footer(update_fallback: str) -> str:
     <div class=\"footer-col\">
       <p class=\"footer-col-title\">Risorse</p>
       <ul class=\"footer-links\">
-        <li><a href=\"/api.html\">API pubblica</a></li>
-        <li><a href=\"/docs\">Documentazione</a></li>
-        <li><a href=\"/openapi.json\">OpenAPI spec</a></li>
+        <li><a href=\"/api/\">API pubblica</a></li>
+        <li><a href=\"/api/\">Documentazione API</a></li>
+        <li><a href=\"/api/openapi.json\">OpenAPI spec</a></li>
         <li><a href=\"/robots.txt\">robots.txt</a></li>
-        <li><a href=\"/healthz\">Stato servizi</a></li>
+        <li><a href=\"/api/v1/comuni.json\">Indice API comuni</a></li>
       </ul>
     </div>
 
@@ -610,8 +610,6 @@ def build_home_html(comuni: List[Dict], generated_at: str) -> str:
     slot_home_mid = adsense_slot(ADSENSE_SLOT_TELECOM)
     slot_home_footer = adsense_slot(ADSENSE_SLOT_FOOTER)
 
-    if not PREVIEW and c.get("_tier") == "C":
-        head_contract = head_contract.replace("index,follow", "noindex,follow")
     return f"""<!doctype html>
 <html lang=\"it\">
 <head>
@@ -675,8 +673,8 @@ def build_home_html(comuni: List[Dict], generated_at: str) -> str:
     <a href=\"/docs\">Swagger Docs</a>
     <a href=\"/redoc\">ReDoc</a>
     <a href=\"/openapi.json\">OpenAPI JSON</a>
-    <a href=\"/api/v1/comuni?limit=10\">API V1 Comuni</a>
-    <a href=\"/api/v1/integrated/058091\">Esempio Integrato</a>
+    <a href=\"/api/v1/comuni.json\">API V1 Comuni</a>
+    <a href=\"/api/v1/comuni/058091.json\">Esempio Roma JSON</a>
     <a href=\"/sitemap.xml\">Sitemap</a>
   </nav>
 
@@ -887,6 +885,8 @@ def build_comune_html(
         og_type="article",
         json_ld_payload=json_ld,
     )
+    if not PREVIEW and (c.get("popolazione") or 0) < 1000:
+        head_contract = head_contract.replace("index,follow", "noindex,follow")
 
     return f"""<!doctype html>
 <html lang=\"it\">
