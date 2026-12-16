@@ -858,6 +858,23 @@ def build_comune_html(
         vicini_block = f'<section class="section"><h2>Comuni vicini</h2><ul>{items}</ul></section>'
     if c.get("omi_medio"):
         eco_block += f"<p>Quotazioni immobiliari residenziali OMI (Agenzia Entrate, 1° semestre 2026): da <strong>{format_int(c['omi_min'])} €/m²</strong> a <strong>{format_int(c['omi_max'])} €/m²</strong>, valore mediano {format_int(c['omi_medio'])} €/m².</p>"
+    terr_rows = []
+    def _n(v): return str(v).replace(".", ",")
+    if c.get("ftth_pct") is not None:
+        terr_rows.append(f"<p>Copertura fibra FTTH: <strong>{_n(c['ftth_pct'])}%</strong> delle famiglie (AGCOM Broadband Map, 30/09/2026).</p>")
+    if c.get("differenziata_pct") is not None:
+        terr_rows.append(f"<p>Raccolta differenziata: <strong>{_n(c['differenziata_pct'])}%</strong> (ISPRA).</p>")
+    if c.get("consumo_suolo_pct") is not None:
+        terr_rows.append(f"<p>Suolo consumato: <strong>{_n(c['consumo_suolo_pct'])}%</strong> del territorio (ISPRA).</p>")
+    if c.get("farmacie") is not None:
+        terr_rows.append(f"<p>Farmacie: <strong>{format_int(c['farmacie'])}</strong> · Scuole (plessi MIUR): <strong>{format_int(c.get('scuole'))}</strong> · Unità locali di imprese: <strong>{format_int(c.get('imprese_ul'))}</strong> · Posti letto turistici: <strong>{format_int(c.get('turismo_letti'))}</strong> · Punti di ricarica EV: <strong>{format_int(c.get('ev_punti'))}</strong>.</p>")
+    cta_fibra = ""
+    if c.get("ftth_pct") is not None:
+        cta_fibra = f"""<section class="section"><h2>Verifica l'attivabilità della Fibra a {esc(c['nome'])} al tuo civico</h2>
+        <p>Copertura su rete Open Fiber e FiberCop con Pianeta Fibra (Gruppo Aruba): da 23,90 €/mese, prezzo bloccato e zero vincoli di durata.</p>
+        <p><a href="https://www.pianetafibra.it/?utm_source=daticomuni&amp;utm_medium=affiliazione&amp;utm_campaign=comune_{esc(c['codice_istat'])}" rel="sponsored noopener noreferrer" target="_blank"><strong>Verifica Copertura al Civico →</strong></a></p>
+        <p><small>Attivazione online in 2 minuti • Nessun vincolo • Assistenza tecnica italiana. Link di affiliazione: se attivi una linea potremmo ricevere una commissione, senza costi aggiuntivi per te.</small></p></section>"""
+    terr_block = ('<section class="section"><h2>Territorio, servizi e connettività</h2>' + "".join(terr_rows) + "</section>") if terr_rows else ""
     ist_rows = []
     if c.get("sindaco"): ist_rows.append(f"<p>Sindaco: <strong>{esc(c['sindaco'])}</strong> (IndicePA)</p>")
     if c.get("indirizzo_municipio") or c.get("cap"):
@@ -1055,6 +1072,8 @@ def build_comune_html(
         {eco_block}
       </section>
 
+      {terr_block}
+      {cta_fibra}
       {vicini_block}
       {ist_block}
       {faq_block}
@@ -1470,7 +1489,7 @@ def generate(force: bool = False):
                nome_ripartizione, codice_ripartizione, altitudine_media,
                nuts_1, nuts_2, nuts_3, stato, data_istituzione, data_cessazione,
                fonte, licenza, ultimo_aggiornamento, pop_maschi, pop_femmine, pop_0_14, pop_15_64, pop_65_plus, capoluogo,
-               popolazione_2025, eta_media, indice_vecchiaia, reddito_medio, contribuenti, stranieri, omi_min, omi_max, omi_medio, sindaco, pec, cap, indirizzo_municipio, sito_istituzionale, codice_ipa, codice_fiscale_ente
+               popolazione_2025, eta_media, indice_vecchiaia, reddito_medio, contribuenti, stranieri, omi_min, omi_max, omi_medio, ftth_pct, ftth_20m_pct, consumo_suolo_pct, differenziata_pct, rifiuti_kg, farmacie, scuole, imprese_ul, turismo_letti, ev_punti, sindaco, pec, cap, indirizzo_municipio, sito_istituzionale, codice_ipa, codice_fiscale_ente
         FROM comuni
         ORDER BY nome
         """
