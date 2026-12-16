@@ -141,4 +141,69 @@ pts = [[r["codice_istat"], r["nome"], __import__("re").sub(r"[^a-z0-9]+","-",__i
 import shutil
 shutil.copy(base/"data"/"confini.topo.json", mappa/"confini.topo.json")
 shutil.copy(base/"data"/"topojson-client.min.js", mappa/"topojson-client.min.js")
+
+# --- Rivoluzione: classifiche statiche, fonti, chiedi ---
+import re as _re, unicodedata as _ud
+def _slug(n): return _re.sub(r"[^a-z0-9]+","-",_ud.normalize("NFKD",n.lower()).encode("ascii","ignore").decode()).strip("-")
+def _fmt(v): return f"{v:,.0f}".replace(",",".") if isinstance(v,(int,float)) else str(v)
+IND=[("reddito-medio","Reddito medio dichiarato","reddito_medio","€","MEF, anno d'imposta 2024"),
+("fibra-ftth","Copertura fibra FTTH","ftth_pct","%","AGCOM Broadband Map, 30/09/2026"),
+("abitanti","Abitanti","popolazione","","ISTAT POSAS 1/1/2026 (stima)"),
+("eta-media","Età media","eta_media","anni","ISTAT POSAS 1/1/2026 (stima)"),
+("prezzi-case-omi","Prezzi case OMI (mediano)","omi_medio","€/m²","Agenzia Entrate OMI, 1° semestre 2026"),
+("raccolta-differenziata","Raccolta differenziata","differenziata_pct","%","ISPRA via Cruscotto Italia AgID"),
+("stranieri","Cittadini stranieri residenti","stranieri","","ISTAT STRASA 1/1/2026 (stima)")]
+cls=dist/"classifiche"; cls.mkdir(exist_ok=True)
+links=""
+for slug,nome,key,unit,fonte in IND:
+    vals=sorted([r for r in rows if r.get(key) is not None],key=lambda r:-r[key])
+    def table(part):
+        return "<ol>"+"".join(f'<li><a href="/comuni/{_slug(r["nome"])}-{r["codice_istat"]}/">{r["nome"]}</a> ({r["sigla_provincia"]}) — {_fmt(r[key])} {unit}</li>' for r in part)+"</ol>"
+    d=cls/slug; d.mkdir(exist_ok=True)
+    (d/"index.html").write_text(f"""<!DOCTYPE html><html lang=it><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>
+<title>{nome}: classifica dei comuni italiani | DatiComuni.it</title>
+<meta name=description content="Classifica {nome.lower()} dei 7.896 comuni italiani. Fonte: {fonte}.">
+<style>body{{font-family:system-ui;max-width:900px;margin:2rem auto;padding:1rem;line-height:1.6}}a{{color:#0f766e}}</style></head>
+<body><p><a href="/">DatiComuni.it</a> · <a href="/classifiche/">Classifiche</a> · <a href="/mappa/">Mappa</a></p>
+<h1>{nome}: i comuni italiani in classifica</h1><p>Fonte: {fonte}. Dati aperti ufficiali, elaborazione DatiComuni.it.</p>
+<h2>I primi 100</h2>{table(vals[:100])}<h2>Gli ultimi 20</h2>{table(vals[-20:][::-1])}
+<p><a href="/api/v1/comuni.json">Dataset completo JSON</a> · <a href="/fonti/">Fonti e licenze</a></p></body></html>""",encoding="utf-8")
+    links+=f'<li><a href="/classifiche/{slug}/">{nome}</a> — {fonte}</li>'
+(cls/"index.html").write_text(f"""<!DOCTYPE html><html lang=it><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>
+<title>Classifiche dei comuni italiani | DatiComuni.it</title><style>body{{font-family:system-ui;max-width:900px;margin:2rem auto;padding:1rem;line-height:1.7}}a{{color:#0f766e}}</style></head>
+<body><p><a href="/">DatiComuni.it</a> · <a href="/mappa/">Mappa</a> · <a href="/confronta/">Confronta</a> · <a href="/chiedi/">Chiedi ai dati</a></p>
+<h1>Classifiche dei comuni italiani</h1><ul>{links}</ul></body></html>""",encoding="utf-8")
+fonti=dist/"fonti"; fonti.mkdir(exist_ok=True)
+(fonti/"index.html").write_text("""<!DOCTYPE html><html lang=it><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>
+<title>Fonti e licenze | DatiComuni.it</title><style>body{font-family:system-ui;max-width:900px;margin:2rem auto;padding:1rem;line-height:1.7}a{color:#0f766e}</style></head>
+<body><p><a href="/">DatiComuni.it</a></p><h1>Fonti e licenze</h1>
+<p>Ogni numero ha fonte, periodo e licenza. Sito indipendente, non affiliato agli enti citati.</p><ul>
+<li><strong>ISTAT</strong> — popolazione POSAS/STRASA 1/1/2026 (stima), elenco comuni, confini 2026. CC BY 4.0.</li>
+<li><strong>MEF Dipartimento delle Finanze</strong> — redditi IRPEF comunali, anno d'imposta 2024. Open data.</li>
+<li><strong>Agenzia delle Entrate – OMI</strong> — quotazioni immobiliari 1° semestre 2026. CC BY 4.0.</li>
+<li><strong>AGCOM Broadband Map</strong> — copertura FTTH 30/09/2026, via Cruscotto Italia AgID. CC BY 4.0.</li>
+<li><strong>IndicePA / AgID</strong> — sindaco, PEC, CAP, sito istituzionale. CC BY 4.0.</li>
+<li><strong>Ministero dell'Interno DAIT</strong> — sindaci in carica, data elezione, liste (24/08/2026).</li>
+<li><strong>ISPRA, MIUR, ASIA, Ministero Salute</strong> via Cruscotto Italia AgID — suolo, rifiuti, scuole, imprese, farmacie.</li>
+<li><strong>Open-Meteo</strong> — meteo e altitudine da modello digitale del terreno.</li></ul>
+<p>Elaborazioni nostre: percentili, comuni simili/vicini, classifiche, cartoline. Citare DatiComuni.it e la fonte originale.</p></body></html>""",encoding="utf-8")
+chiedi=dist/"chiedi"; chiedi.mkdir(exist_ok=True)
+(chiedi/"index.html").write_text("""<!DOCTYPE html><html lang=it><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>
+<title>Chiedi ai dati | DatiComuni.it</title><style>body{font-family:system-ui;max-width:900px;margin:2rem auto;padding:1rem;line-height:1.7}a{color:#0f766e}input,button{padding:.7rem 1rem;font-size:1rem;border-radius:999px}</style></head>
+<body><p><a href="/">DatiComuni.it</a> · <a href="/mappa/">Mappa</a> · <a href="/classifiche/">Classifiche</a></p>
+<h1>Chiedi ai dati</h1><p>Esempi: «comuni con reddito sopra 30000», «fibra sopra 90», «abitanti sopra 100000», oppure il nome di un comune.</p>
+<input id=q size=42 placeholder="La tua domanda"><button onclick=go()>Chiedi</button><div id=out aria-live=polite></div>
+<script>
+let pts=[];fetch('/mappa/punti.json').then(r=>r.json()).then(p=>pts=p);
+const IND={reddito:[7,'€ reddito medio'],fibra:[6,'% FTTH'],ftth:[6,'% FTTH'],abitanti:[5,'abitanti'],popolazione:[5,'abitanti'],eta:[8,'anni età media'],case:[9,'€/m² OMI'],omi:[9,'€/m² OMI']};
+function go(){const q=document.getElementById('q').value.toLowerCase();const out=document.getElementById('out');
+const num=q.match(/(\d[\d.]*)/);const key=Object.keys(IND).find(k=>q.includes(k));
+if(key&&num){const [i,label]=IND[key],th=+num[1].replace(/\./g,'');
+const res=pts.filter(p=>p[i]!=null&&p[i]>=th).sort((a,b)=>b[i]-a[i]).slice(0,20);
+out.innerHTML='<p>'+res.length+' comuni mostrati (primi 20):</p><ol>'+res.map(p=>'<li><a href="/comuni/'+p[2]+'-'+p[0]+'/">'+p[1]+'</a> — '+Number(p[i]).toLocaleString('it-IT')+' '+label+'</li>').join('')+'</ol>';return}
+const p=pts.find(x=>x[1].toLowerCase()===q.trim());
+out.innerHTML=p?'<p><a href="/comuni/'+p[2]+'-'+p[0]+'/">'+p[1]+'</a> — '+Number(p[5]).toLocaleString('it-IT')+' abitanti, FTTH '+p[6]+'%, reddito '+Number(p[7]).toLocaleString('it-IT')+' €</p>':'<p>Non ho capito. Prova con un indicatore e una soglia, o un nome di comune.</p>'}
+</script></body></html>""",encoding="utf-8")
+print("RIVOLUZIONE OK")
+
 print("LEGAL OK")
