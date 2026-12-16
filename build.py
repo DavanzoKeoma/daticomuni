@@ -213,4 +213,14 @@ _urls=["/mappa/","/classifiche/","/confronta/","/chiedi/","/fonti/"]+[f"/classif
 _sm.write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f"<url><loc>https://daticomuni.it{u}</loc></url>" for u in _urls)+"</urlset>",encoding="utf-8")
 print("SITEMAP EXTRA OK")
 
+
+# dataset CSV scaricabile
+import csv as _csv, io as _io
+_buf=_io.StringIO(); _w=_csv.writer(_buf,delimiter=";")
+_cols=["codice_istat","nome","sigla_provincia","nome_regione","popolazione","reddito_medio","ftth_pct","omi_medio","eta_media","stranieri","differenziata_pct","sindaco"]
+_w.writerow(_cols)
+for r in rows: _w.writerow([r.get(c) for c in _cols])
+(dist/"dataset-comuni.csv").write_text("\ufeff"+_buf.getvalue(),encoding="utf-8")
+print("CSV OK")
+
 print("LEGAL OK")
