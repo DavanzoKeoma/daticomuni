@@ -887,8 +887,22 @@ def build_comune_html(
     if c.get("_simili"):
         items = "".join(f'<li><a href="{comune_rel_url(city_slug(o))}">{esc(o["nome"])}</a> ({esc(o.get("sigla_provincia") or "")})</li>' for o in c["_simili"])
         simili_block = f'<section class="section"><h2>Comuni simili</h2><p>Per popolazione, reddito medio, età media e copertura FTTH.</p><ul>{items}</ul></section>'
+    storia_block = ""
+    if c.get("storia_pop"):
+        try:
+            series = {int(k): v for k, v in json.loads(c["storia_pop"]).items()}
+            years = sorted(series); vals = [series[y] for y in years]
+            mn, mx = min(vals), max(vals); rng = max(mx-mn, 1)
+            pts = " ".join(f"{20+i*48},{95-round(75*(v-mn)/rng)}" for i, v in enumerate(vals))
+            labels = "".join(f'<text x="{14+i*48}" y="112" font-size="10">{y}</text>' for i, y in enumerate(years))
+            storia_block = f'<p>Popolazione residente 2019-2026 (ISTAT): da <strong>{format_int(vals[0])}</strong> a <strong>{format_int(vals[-1])}</strong> abitanti.</p><svg width="380" height="118" role="img" aria-label="Andamento popolazione"><polyline points="{pts}" fill="none" stroke="#2e7d6b" stroke-width="2.5"/>{labels}</svg>'
+        except Exception:
+            storia_block = ""
     ist_rows = []
-    if c.get("sindaco"): ist_rows.append(f"<p>Sindaco: <strong>{esc(c['sindaco'])}</strong> (IndicePA)</p>")
+    if c.get("sindaco"):
+        extra = f", eletto il {esc(c['data_elezione'])}" if c.get("data_elezione") else ""
+        ist_rows.append(f"<p>Sindaco: <strong>{esc(c['sindaco'])}</strong>{extra} (IndicePA / Ministero dell'Interno)</p>")
+    if c.get("liste_sindaco"): ist_rows.append(f"<p>Liste collegate: {esc(c['liste_sindaco'])}</p>")
     if c.get("indirizzo_municipio") or c.get("cap"):
         ist_rows.append(f"<p>Municipio: {esc(c.get('indirizzo_municipio') or '')}{(', ' + esc(c['cap'])) if c.get('cap') else ''} {esc(c['nome'])}</p>")
     if c.get("pec"): ist_rows.append(f'<p>PEC: <a href="mailto:{esc(c["pec"])}">{esc(c["pec"])}</a></p>')
@@ -1080,6 +1094,7 @@ def build_comune_html(
         <p>Codice ISTAT: <strong>{istat}</strong>{(' · Codice catastale: <strong>' + catastale + '</strong>') if catastale else ''}.</p>
         {age_block}
         {rank_block}
+        {storia_block}
         {age_svg}
         {trend_block}
         {eco_block}
@@ -1503,7 +1518,7 @@ def generate(force: bool = False):
                nome_ripartizione, codice_ripartizione, altitudine_media,
                nuts_1, nuts_2, nuts_3, stato, data_istituzione, data_cessazione,
                fonte, licenza, ultimo_aggiornamento, pop_maschi, pop_femmine, pop_0_14, pop_15_64, pop_65_plus, capoluogo,
-               popolazione_2025, eta_media, indice_vecchiaia, reddito_medio, contribuenti, stranieri, omi_min, omi_max, omi_medio, ftth_pct, ftth_20m_pct, consumo_suolo_pct, differenziata_pct, rifiuti_kg, farmacie, scuole, imprese_ul, turismo_letti, ev_punti, sindaco, pec, cap, indirizzo_municipio, sito_istituzionale, codice_ipa, codice_fiscale_ente
+               popolazione_2025, eta_media, indice_vecchiaia, reddito_medio, contribuenti, stranieri, omi_min, omi_max, omi_medio, ftth_pct, ftth_20m_pct, consumo_suolo_pct, differenziata_pct, rifiuti_kg, farmacie, scuole, imprese_ul, turismo_letti, ev_punti, data_elezione, liste_sindaco, storia_pop, sindaco, pec, cap, indirizzo_municipio, sito_istituzionale, codice_ipa, codice_fiscale_ente
         FROM comuni
         ORDER BY nome
         """
