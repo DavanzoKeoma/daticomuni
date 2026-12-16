@@ -852,6 +852,10 @@ def build_comune_html(
         eco_block += f"). Contribuenti: {format_int(c.get('contribuenti'))}.</p>"
     if c.get("stranieri") is not None and pop:
         eco_block += f"<p>Cittadini stranieri residenti: <strong>{format_int(c['stranieri'])}</strong> ({str(round(100*c['stranieri']/pop,1)).replace('.', ',')}% della popolazione, ISTAT 1/1/2026 stima).</p>"
+    vicini_block = ""
+    if c.get("_vicini"):
+        items = "".join(f'<li><a href="{comune_rel_url(city_slug(o))}">{esc(o["nome"])}</a> ({str(km).replace(".", ",")} km)</li>' for km,o in c["_vicini"])
+        vicini_block = f'<section class="section"><h2>Comuni vicini</h2><ul>{items}</ul></section>'
     ist_rows = []
     if c.get("sindaco"): ist_rows.append(f"<p>Sindaco: <strong>{esc(c['sindaco'])}</strong> (IndicePA)</p>")
     if c.get("indirizzo_municipio") or c.get("cap"):
@@ -1049,6 +1053,7 @@ def build_comune_html(
         {eco_block}
       </section>
 
+      {vicini_block}
       {ist_block}
       {faq_block}
       <section class=\"section\" id=\"servizi\">
@@ -1482,6 +1487,19 @@ def generate(force: bool = False):
     for i, c in enumerate(ranked, 1):
         c["_rank_pop"] = i
         c["_percentile"] = round(100 * (1 - i / len(ranked)), 1)
+    # comuni vicini: 5 piu' prossimi per distanza tra centroidi
+    import math
+    geo = [c for c in comuni if c.get("latitudine") and c.get("longitudine")]
+    for c in geo:
+        cand = []
+        for o in geo:
+            if o is c: continue
+            dlat = o["latitudine"]-c["latitudine"]; dlon = o["longitudine"]-c["longitudine"]
+            if abs(dlat) > 0.6 or abs(dlon) > 0.8: continue
+            km = 111.32*math.hypot(dlat, dlon*math.cos(math.radians(c["latitudine"])))
+            cand.append((km, o))
+        cand.sort(key=lambda x: x[0])
+        c["_vicini"] = [(round(km,1), o) for km,o in cand[:5]]
     pilot_file = Path(__file__).parent / "pilot100.json"
     if os.getenv("PILOT", "1") == "1" and pilot_file.exists():
         codes = {x["codice_istat"] for x in json.loads(pilot_file.read_text())}
