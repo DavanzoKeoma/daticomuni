@@ -901,7 +901,13 @@ def build_comune_html(
             storia_block = f'<p>Popolazione residente 2019-2026 (ISTAT): da <strong>{format_int(vals[0])}</strong> a <strong>{format_int(vals[-1])}</strong> abitanti.</p><svg width="380" height="118" role="img" aria-label="Andamento popolazione"><polyline points="{pts}" fill="none" stroke="#2e7d6b" stroke-width="2.5"/>{labels}</svg>'
         except Exception:
             storia_block = ""
-    nav_cat = f'<section class="section"><p><a href="/mappa/?c={esc(c["codice_istat"])}"><strong>Mostra sulla mappa</strong></a> · <a href="/confronta/?a={esc(c["codice_istat"])}"><strong>Confronta con altri comuni</strong></a> · <a href="#cartolina"><strong>Crea la cartolina</strong></a> · <button onclick="navigator.clipboard.writeText(location.href);this.textContent=\'Link copiato\'">Copia il link</button></p></section><nav class="section"><strong>Categorie:</strong> ' + " · ".join(f'<a href="#{i}">{t}</a>' for i,t in [("amministrazione","Amministrazione"),("casa","Casa e immobili"),("vicini","Comuni vicini e simili"),("economia","Economia"),("elezioni","Elezioni"),("istruzione","Istruzione"),("popolazione","Popolazione"),("salute","Salute e sicurezza"),("servizi-cat","Servizi, trasporti e cultura"),("territorio","Territorio e ambiente")]) + f' · <a href="/confronta/?a={esc(c["codice_istat"])}">Confronta comuni</a></nav>'
+
+    def _bar(label,val,pct,unit):
+        if val is None or pct is None: return ""
+        v=str(val).replace(".",",")
+        return f'<div style="margin:.6rem 0"><strong>{label}: {v} {unit}</strong> · percentile nazionale {pct}<div style="background:#e2e8f0;border-radius:999px;height:10px"><div style="background:#0f766e;height:10px;border-radius:999px;width:{pct}%"></div></div></div>'
+    ind_block = '<section class="section"><h2>Indicatori a colpo d\'occhio</h2>' + _bar("Reddito medio", format_int(c.get("reddito_medio")) if c.get("reddito_medio") else None, c.get("_pct_reddito"), "€") + _bar("Fibra FTTH", c.get("ftth_pct"), c.get("_pct_ftth"), "%") + _bar("Prezzo case OMI mediano", format_int(c.get("omi_medio")) if c.get("omi_medio") else None, c.get("_pct_omi"), "€/m²") + _bar("Età media", c.get("eta_media"), c.get("_pct_eta"), "anni") + _bar("Raccolta differenziata", c.get("differenziata_pct"), c.get("_pct_diff"), "%") + '<p><a href="/classifiche/">Classifiche nazionali</a> · <a href="/fonti/">Fonti e licenze</a></p></section>'
+    nav_cat = ind_block + f'<section class="section"><p><a href="/mappa/?c={esc(c["codice_istat"])}"><strong>Mostra sulla mappa</strong></a> · <a href="/confronta/?a={esc(c["codice_istat"])}"><strong>Confronta con altri comuni</strong></a> · <a href="#cartolina"><strong>Crea la cartolina</strong></a> · <button onclick="navigator.clipboard.writeText(location.href);this.textContent=\'Link copiato\'">Copia il link</button></p></section><nav class="section"><strong>Categorie:</strong> ' + " · ".join(f'<a href="#{i}">{t}</a>' for i,t in [("amministrazione","Amministrazione"),("casa","Casa e immobili"),("vicini","Comuni vicini e simili"),("economia","Economia"),("elezioni","Elezioni"),("istruzione","Istruzione"),("popolazione","Popolazione"),("salute","Salute e sicurezza"),("servizi-cat","Servizi, trasporti e cultura"),("territorio","Territorio e ambiente")]) + f' · <a href="/confronta/?a={esc(c["codice_istat"])}">Confronta comuni</a></nav>'
     mappa_block = ""
     if c.get("latitudine") and c.get("_vicini"):
         pts = ""
@@ -1544,7 +1550,7 @@ def generate(force: bool = False):
     conn.close()
 
     # ranking nazionale su tutti i comuni, poi filtro pilota
-    for field, key in [("reddito_medio","_pct_reddito"),("eta_media","_pct_eta")]:
+    for field, key in [("reddito_medio","_pct_reddito"),("eta_media","_pct_eta"),("ftth_pct","_pct_ftth"),("omi_medio","_pct_omi"),("differenziata_pct","_pct_diff")]:
         vals = sorted(c[field] for c in comuni if c.get(field) is not None)
         import bisect
         for c in comuni:
