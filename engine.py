@@ -845,6 +845,13 @@ def build_comune_html(
         if c.get("indice_vecchiaia") is not None:
             trend_block += f" · Indice di vecchiaia: <strong>{str(c['indice_vecchiaia']).replace('.', ',')}</strong> over 65 ogni 100 under 15"
         trend_block += ".</p>"
+    eco_block = ""
+    if c.get("reddito_medio"):
+        eco_block += f"<p>Reddito medio dichiarato: <strong>{format_int(c['reddito_medio'])} €</strong> (MEF, anno d'imposta 2024"
+        if c.get("_pct_reddito") is not None: eco_block += f", percentile nazionale {c['_pct_reddito']}"
+        eco_block += f"). Contribuenti: {format_int(c.get('contribuenti'))}.</p>"
+    if c.get("stranieri") is not None and pop:
+        eco_block += f"<p>Cittadini stranieri residenti: <strong>{format_int(c['stranieri'])}</strong> ({str(round(100*c['stranieri']/pop,1)).replace('.', ',')}% della popolazione, ISTAT 1/1/2026 stima).</p>"
     ist_rows = []
     if c.get("sindaco"): ist_rows.append(f"<p>Sindaco: <strong>{esc(c['sindaco'])}</strong> (IndicePA)</p>")
     if c.get("indirizzo_municipio") or c.get("cap"):
@@ -1039,6 +1046,7 @@ def build_comune_html(
         {age_block}
         {rank_block}
         {trend_block}
+        {eco_block}
       </section>
 
       {ist_block}
@@ -1455,7 +1463,7 @@ def generate(force: bool = False):
                nome_ripartizione, codice_ripartizione, altitudine_media,
                nuts_1, nuts_2, nuts_3, stato, data_istituzione, data_cessazione,
                fonte, licenza, ultimo_aggiornamento, pop_maschi, pop_femmine, pop_0_14, pop_15_64, pop_65_plus, capoluogo,
-               popolazione_2025, eta_media, indice_vecchiaia, sindaco, pec, cap, indirizzo_municipio, sito_istituzionale, codice_ipa, codice_fiscale_ente
+               popolazione_2025, eta_media, indice_vecchiaia, reddito_medio, contribuenti, stranieri, sindaco, pec, cap, indirizzo_municipio, sito_istituzionale, codice_ipa, codice_fiscale_ente
         FROM comuni
         ORDER BY nome
         """
@@ -1464,6 +1472,12 @@ def generate(force: bool = False):
     conn.close()
 
     # ranking nazionale su tutti i comuni, poi filtro pilota
+    for field, key in [("reddito_medio","_pct_reddito"),("eta_media","_pct_eta")]:
+        vals = sorted(c[field] for c in comuni if c.get(field) is not None)
+        import bisect
+        for c in comuni:
+            if c.get(field) is not None:
+                c[key] = round(100*bisect.bisect_left(vals, c[field])/len(vals))
     ranked = sorted([c for c in comuni if c.get("popolazione")], key=lambda x: -x["popolazione"])
     for i, c in enumerate(ranked, 1):
         c["_rank_pop"] = i

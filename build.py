@@ -6,7 +6,7 @@ rows = [json.loads(l) for p in sorted((base/"data").glob("*.jsonl")) for l in op
 defaults = {"regione":None,"provincia":None,"fonte":"ISTAT","licenza":"CC BY 4.0",
 "ultimo_aggiornamento":"2026-12-16","stato":"attivo","data_istituzione":None,
 "data_cessazione":None,"altitudine_media":None,"codice_istat_regione":None,
-"latitudine":None,"longitudine":None,"superficie":None,"popolazione_2025":None,"eta_media":None,"indice_vecchiaia":None,"sindaco":None,"pec":None,"cap":None,"indirizzo_municipio":None,"sito_istituzionale":None,"codice_ipa":None,"codice_fiscale_ente":None}
+"latitudine":None,"longitudine":None,"superficie":None,"popolazione_2025":None,"eta_media":None,"indice_vecchiaia":None,"reddito_medio":None,"contribuenti":None,"stranieri":None,"sindaco":None,"pec":None,"cap":None,"indirizzo_municipio":None,"sito_istituzionale":None,"codice_ipa":None,"codice_fiscale_ente":None}
 for r in rows:
     for k,v in defaults.items(): r.setdefault(k,v)
     r["regione"]=r["nome_regione"]; r["provincia"]=r["sigla_provincia"]
