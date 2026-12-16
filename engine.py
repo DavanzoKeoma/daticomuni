@@ -403,6 +403,15 @@ def render_shared_css() -> str:
    body .footer-grid{grid-template-columns:1fr 1fr;gap:1rem;padding:1.2rem 1rem}
    body .footer-brand{grid-column:1/-1}
   }
+  [id]{scroll-margin-top:150px!important}
+  #cartolina svg{width:100%!important;height:auto!important}
+  @media(max-width:700px){
+   .site-header .inner{flex-wrap:nowrap!important;overflow-x:auto!important;padding:.45rem .7rem!important}
+   .site-header nav{flex-wrap:nowrap!important}
+   .site-header nav a{white-space:nowrap!important}
+   .footer-grid{grid-template-columns:1fr 1fr!important}
+  }
+
 """
 
 
