@@ -902,7 +902,7 @@ def build_comune_html(
     mappa_block = ""
     if c.get("latitudine") and c.get("_vicini"):
         pts = ""
-        for o in c["_vicini"]:
+        for km,o in c["_vicini"]:
             if o.get("latitudine"):
                 x = 190 + (o["longitudine"]-c["longitudine"])*900
                 y = 110 - (o["latitudine"]-c["latitudine"])*1100
