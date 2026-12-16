@@ -855,7 +855,7 @@ def build_comune_html(
     vicini_block = ""
     if c.get("_vicini"):
         items = "".join(f'<li><a href="{comune_rel_url(city_slug(o))}">{esc(o["nome"])}</a> ({str(km).replace(".", ",")} km)</li>' for km,o in c["_vicini"])
-        vicini_block = f'<section class="section"><h2>Comuni vicini</h2><ul>{items}</ul></section>'
+        vicini_block = f'<section class="section"><h2>Comuni vicini e simili</h2><ul>{items}</ul></section>'
     if c.get("omi_medio"):
         eco_block += f"<p>Quotazioni immobiliari residenziali OMI (Agenzia Entrate, 1° semestre 2026): da <strong>{format_int(c['omi_min'])} €/m²</strong> a <strong>{format_int(c['omi_max'])} €/m²</strong>, valore mediano {format_int(c['omi_medio'])} €/m².</p>"
     terr_rows = []
@@ -874,7 +874,7 @@ def build_comune_html(
         <p>Copertura su rete Open Fiber e FiberCop con Pianeta Fibra (Gruppo Aruba): da 23,90 €/mese, prezzo bloccato e zero vincoli di durata.</p>
         <p><a href="https://www.pianetafibra.it/?utm_source=daticomuni&amp;utm_medium=affiliazione&amp;utm_campaign=comune_{esc(c['codice_istat'])}" rel="sponsored noopener noreferrer" target="_blank"><strong>Verifica Copertura al Civico →</strong></a></p>
         <p><small>Attivazione online in 2 minuti • Nessun vincolo • Assistenza tecnica italiana. Link di affiliazione: se attivi una linea potremmo ricevere una commissione, senza costi aggiuntivi per te.</small></p></section>"""
-    terr_block = ('<section class="section"><h2>Territorio, servizi e connettività</h2>' + "".join(terr_rows) + "</section>") if terr_rows else ""
+    terr_block = ('<section class="section"><h2>Servizi, trasporti e cultura</h2>' + "".join(terr_rows) + "</section>") if terr_rows else ""
     age_svg = ""
     if c.get("pop_0_14") is not None and pop:
         bands = [("0-14", c["pop_0_14"]), ("15-64", c["pop_15_64"]), ("65+", c["pop_65_plus"])]
@@ -898,6 +898,17 @@ def build_comune_html(
             storia_block = f'<p>Popolazione residente 2019-2026 (ISTAT): da <strong>{format_int(vals[0])}</strong> a <strong>{format_int(vals[-1])}</strong> abitanti.</p><svg width="380" height="118" role="img" aria-label="Andamento popolazione"><polyline points="{pts}" fill="none" stroke="#2e7d6b" stroke-width="2.5"/>{labels}</svg>'
         except Exception:
             storia_block = ""
+    nav_cat = '<nav class="section"><strong>Categorie:</strong> ' + " · ".join(f'<a href="#{i}">{t}</a>' for i,t in [("amministrazione","Amministrazione"),("casa","Casa e immobili"),("vicini","Comuni vicini e simili"),("economia","Economia"),("elezioni","Elezioni"),("istruzione","Istruzione"),("popolazione","Popolazione"),("salute","Salute e sicurezza"),("servizi-cat","Servizi, trasporti e cultura"),("territorio","Territorio e ambiente")]) + f' · <a href="/confronta/?a={esc(c["codice_istat"])}">Confronta comuni</a></nav>'
+    mappa_block = ""
+    if c.get("latitudine") and c.get("_vicini"):
+        pts = ""
+        for o in c["_vicini"]:
+            if o.get("latitudine"):
+                x = 190 + (o["longitudine"]-c["longitudine"])*900
+                y = 110 - (o["latitudine"]-c["latitudine"])*1100
+                pts += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="5" fill="#94a3b8"/><text x="{x+8:.0f}" y="{y+4:.0f}" font-size="11">{esc(o["nome"])}</text>'
+        mappa_block = f'<section class="section"><h2>Mappa dei comuni vicini</h2><svg width="380" height="220" style="background:#f1f5f9;border-radius:12px" role="img" aria-label="Mappa comuni vicini">{pts}<circle cx="190" cy="110" r="8" fill="#2e7d6b"/><text x="202" y="114" font-size="12" font-weight="bold">{esc(c["nome"])}</text></svg></section>'
+    cartolina = f'<section class="section"><h2>Cartolina del comune</h2><svg width="380" height="200" style="border-radius:12px" role="img" aria-label="Cartolina {esc(c["nome"])}"><rect width="380" height="200" fill="#0f766e"/><text x="24" y="52" font-size="30" fill="#fff" font-weight="bold">{esc(c["nome"])}</text><text x="24" y="82" font-size="15" fill="#ccfbf1">{esc(c.get("nome_provincia") or "")} · {esc(c.get("nome_regione") or "")}</text><text x="24" y="122" font-size="16" fill="#fff">{format_int(c.get("popolazione"))} abitanti · FTTH {str(c.get("ftth_pct") or "N/D").replace(".", ",")}% · Reddito {format_int(c.get("reddito_medio"))} €</text><text x="24" y="168" font-size="13" fill="#99f6e4">daticomuni.it — dati ufficiali aperti</text></svg></section>'
     ist_rows = []
     if c.get("sindaco"):
         extra = f", eletto il {esc(c['data_elezione'])}" if c.get("data_elezione") else ""
@@ -911,7 +922,7 @@ def build_comune_html(
         href = sito if sito.startswith("http") else "https://" + sito
         ist_rows.append(f'<p>Sito istituzionale: <a href="{esc(href)}" rel="noopener noreferrer" target="_blank">{esc(sito)}</a></p>')
     if c.get("codice_fiscale_ente"): ist_rows.append(f"<p>Codice fiscale ente: {esc(c['codice_fiscale_ente'])} · Codice IPA: {esc(c.get('codice_ipa') or 'N/D')}</p>")
-    ist_block = ('<section class="section"><h2>Istituzioni e contatti</h2>' + "".join(ist_rows) + "</section>") if ist_rows else ""
+    ist_block = ('<section class="section"><h2>Elezioni e istituzioni</h2>' + "".join(ist_rows) + "</section>") if ist_rows else ""
     faq_block = f"""<section class="section"><h2>Domande frequenti</h2>
         <p><strong>Quanti abitanti ha {esc(c['nome'])}?</strong> {format_int(pop)} abitanti al 1/1/2026 (stima ISTAT).</p>
         <p><strong>In che provincia si trova {esc(c['nome'])}?</strong> In provincia di {esc(c.get('nome_provincia') or '')}, regione {esc(c.get('nome_regione') or '')}.</p>
@@ -1073,7 +1084,7 @@ def build_comune_html(
   <div class=\"content\">
     <div>
       <section class=\"section\" id=\"gerarchia\">
-        <h2>Gerarchia amministrativa</h2>
+        <h2>Amministrazione</h2>
         <p>Il comune di <strong>{denom_ufficiale}</strong> appartiene a una unita territoriale di tipo <strong>{tipo_prov if tipo_prov else 'N/D'}</strong>, nella provincia di <strong>{nome_prov}</strong>{(' (' + sigla_prov + ')') if sigla_prov else ''}, regione <strong>{nome_reg}</strong>.</p>
         <p>Ripartizione geografica: <strong>{nome_ripartizione if nome_ripartizione else 'N/D'}</strong>.</p>
         {('<p>Codice ISTAT provincia: <strong>' + cod_prov + '</strong> · Codice ISTAT regione: <strong>' + cod_reg + '</strong>.</p>') if cod_prov else ''}
@@ -1081,14 +1092,14 @@ def build_comune_html(
       </section>
 
       <section class=\"section\" id=\"territorio\">
-        <h2>Territorio e geografia</h2>
+        <h2>Territorio e ambiente</h2>
         <p>Coordinate geografiche: latitudine <strong>{format_float(c.get('latitudine'), 4)}</strong> e longitudine <strong>{format_float(c.get('longitudine'), 4)}</strong>.</p>
         <p>Superficie amministrativa: <strong>{format_float(c.get('superficie'))} km²</strong>.</p>
         {('<p>Altitudine media: <strong>' + format_int(altitudine) + ' m</strong> s.l.m.</p>') if altitudine is not None else ''}
       </section>
 
       <section class=\"section\" id=\"demografia\">
-        <h2>Dati demografici</h2>
+        <h2>Popolazione</h2>
         <p>Popolazione residente: <strong>{format_int(c.get('popolazione'))}</strong> abitanti.</p>
         <p>Densita abitativa: <strong>{format_float(density) if density else 'N/D'}</strong> abitanti/km².</p>
         <p>Codice ISTAT: <strong>{istat}</strong>{(' · Codice catastale: <strong>' + catastale + '</strong>') if catastale else ''}.</p>
@@ -1100,6 +1111,9 @@ def build_comune_html(
         {eco_block}
       </section>
 
+      {nav_cat}
+      {mappa_block}
+      {cartolina}
       {terr_block}
       {cta_fibra}
       {simili_block}
