@@ -1535,14 +1535,15 @@ def generate(force: bool = False):
             cand.append((km, o))
         cand.sort(key=lambda x: x[0])
         c["_vicini"] = [(round(km,1), o) for km,o in cand[:5]]
-    # comuni simili: stessa fascia popolazione, vicini per reddito/eta/ftth
-    import math as _m
-    pool = [c for c in comuni if c.get("popolazione") and c.get("reddito_medio")]
+    # comuni simili: finestra per popolazione, vicini per reddito/eta/ftth
+    import math as _m, bisect as _b
+    pool = sorted([c for c in comuni if c.get("popolazione") and c.get("reddito_medio")], key=lambda x: x["popolazione"])
+    pops = [c["popolazione"] for c in pool]
     for c in pool:
+        i = _b.bisect_left(pops, c["popolazione"])
         cand = []
-        for o in pool:
+        for o in pool[max(0,i-250):i+250]:
             if o is c: continue
-            if abs(_m.log10(o["popolazione"]) - _m.log10(c["popolazione"])) > 0.35: continue
             d = abs(o["reddito_medio"]-c["reddito_medio"])/5000 + abs((o.get("eta_media") or 45)-(c.get("eta_media") or 45))/5 + abs((o.get("ftth_pct") or 50)-(c.get("ftth_pct") or 50))/25
             cand.append((d,o))
         cand.sort(key=lambda x:x[0])
