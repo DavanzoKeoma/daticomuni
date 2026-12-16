@@ -205,6 +205,18 @@ def render_shared_css() -> str:
   body { overflow-x:hidden; }
   .section { overflow-wrap:break-word; }
   /* Design system 2026 */
+  /* P0 mobile */
+  [id]{scroll-margin-top:80px}
+  a{text-decoration:none}a:hover{text-decoration:underline}
+  .api-strip{background:#0b1f3a}.api-strip-text{color:#e2e8f0}.api-strip-text strong{color:#5eead4}
+  .footer-links li{margin:.15rem 0}.footer-grid{gap:.8rem;padding:1.2rem 1rem}
+  @media(max-width:640px){
+   .site-header .inner{flex-wrap:nowrap;overflow-x:auto;padding:.5rem .8rem;scrollbar-width:none}
+   .site-header .brand{font-size:1.05rem;white-space:nowrap}
+   .site-header nav{flex-wrap:nowrap}.site-header nav a{white-space:nowrap;padding:.35rem .55rem;font-size:.88rem}
+   .footer-grid{grid-template-columns:1fr 1fr}
+  }
+
   body{font-size:17px;line-height:1.65;background:#f1f5f9}
   .site-header{position:sticky;top:0;z-index:50;background:#0b1f3a;color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.25)}
   .site-header .inner{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;padding:.7rem 1rem}
