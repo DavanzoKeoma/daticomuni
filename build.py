@@ -206,4 +206,11 @@ out.innerHTML=p?'<p><a href="/comuni/'+p[2]+'-'+p[0]+'/">'+p[1]+'</a> — '+Numb
 </script></body></html>""",encoding="utf-8")
 print("RIVOLUZIONE OK")
 
+
+# sitemap extra pages
+_sm=dist/"sitemap-extra.xml"
+_urls=["/mappa/","/classifiche/","/confronta/","/chiedi/","/fonti/"]+[f"/classifiche/{s}/" for s,_,_,_,_ in IND]
+_sm.write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f"<url><loc>https://daticomuni.it{u}</loc></url>" for u in _urls)+"</urlset>",encoding="utf-8")
+print("SITEMAP EXTRA OK")
+
 print("LEGAL OK")
