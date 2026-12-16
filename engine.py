@@ -883,6 +883,10 @@ def build_comune_html(
             w = round(260*v/pop)
             bars += f'<rect x="70" y="{i*26+4}" width="{w}" height="18" fill="#2e7d6b"/><text x="0" y="{i*26+18}" font-size="12">{label}</text><text x="{76+w}" y="{i*26+18}" font-size="12">{round(100*v/pop,1)}%</text>'
         age_svg = f'<svg width="380" height="82" role="img" aria-label="Struttura per età">{bars}</svg>'
+    simili_block = ""
+    if c.get("_simili"):
+        items = "".join(f'<li><a href="{comune_rel_url(city_slug(o))}">{esc(o["nome"])}</a> ({esc(o.get("sigla_provincia") or "")})</li>' for o in c["_simili"])
+        simili_block = f'<section class="section"><h2>Comuni simili</h2><p>Per popolazione, reddito medio, età media e copertura FTTH.</p><ul>{items}</ul></section>'
     ist_rows = []
     if c.get("sindaco"): ist_rows.append(f"<p>Sindaco: <strong>{esc(c['sindaco'])}</strong> (IndicePA)</p>")
     if c.get("indirizzo_municipio") or c.get("cap"):
@@ -1083,6 +1087,7 @@ def build_comune_html(
 
       {terr_block}
       {cta_fibra}
+      {simili_block}
       {vicini_block}
       {ist_block}
       {faq_block}
@@ -1530,6 +1535,18 @@ def generate(force: bool = False):
             cand.append((km, o))
         cand.sort(key=lambda x: x[0])
         c["_vicini"] = [(round(km,1), o) for km,o in cand[:5]]
+    # comuni simili: stessa fascia popolazione, vicini per reddito/eta/ftth
+    import math as _m
+    pool = [c for c in comuni if c.get("popolazione") and c.get("reddito_medio")]
+    for c in pool:
+        cand = []
+        for o in pool:
+            if o is c: continue
+            if abs(_m.log10(o["popolazione"]) - _m.log10(c["popolazione"])) > 0.35: continue
+            d = abs(o["reddito_medio"]-c["reddito_medio"])/5000 + abs((o.get("eta_media") or 45)-(c.get("eta_media") or 45))/5 + abs((o.get("ftth_pct") or 50)-(c.get("ftth_pct") or 50))/25
+            cand.append((d,o))
+        cand.sort(key=lambda x:x[0])
+        c["_simili"] = [o for _,o in cand[:5]]
     pilot_file = Path(__file__).parent / "pilot100.json"
     if os.getenv("PILOT", "1") == "1" and pilot_file.exists():
         codes = {x["codice_istat"] for x in json.loads(pilot_file.read_text())}
