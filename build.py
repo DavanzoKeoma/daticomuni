@@ -165,7 +165,7 @@ for slug,nome,key,unit,fonte in IND:
 <meta name=description content="Classifica {nome.lower()} dei 7.896 comuni italiani. Fonte: {fonte}.">
 <style>body{{font-family:system-ui;max-width:900px;margin:2rem auto;padding:1rem;line-height:1.6}}a{{color:#0f766e}}</style></head>
 <body><p><a href="/">DatiComuni.it</a> · <a href="/classifiche/">Classifiche</a> · <a href="/mappa/">Mappa</a></p>
-<h1>{nome}: i comuni italiani in classifica</h1><p>Fonte: {fonte}. Dati aperti ufficiali, elaborazione DatiComuni.it.</p>
+<h1>{nome}: i comuni italiani in classifica</h1><p>Fonte: {fonte}. Dati aperti ufficiali, elaborazione DatiComuni.it. Attenzione: nei comuni piccolissimi le medie sono volatili.</p>
 <h2>I primi 100</h2>{table(vals[:100])}<h2>Gli ultimi 20</h2>{table(vals[-20:][::-1])}
 <p><a href="/api/v1/comuni.json">Dataset completo JSON</a> · <a href="/fonti/">Fonti e licenze</a></p></body></html>""",encoding="utf-8")
     links+=f'<li><a href="/classifiche/{slug}/">{nome}</a> — {fonte}</li>'
@@ -200,7 +200,7 @@ function go(){const q=document.getElementById('q').value.toLowerCase();const out
 const num=q.match(/(\d[\d.]*)/);const key=Object.keys(IND).find(k=>q.includes(k));
 if(key&&num){const [i,label]=IND[key],th=+num[1].replace(/\./g,'');
 const res=pts.filter(p=>p[i]!=null&&p[i]>=th).sort((a,b)=>b[i]-a[i]).slice(0,20);
-out.innerHTML='<p>'+res.length+' comuni mostrati (primi 20):</p><ol>'+res.map(p=>'<li><a href="/comuni/'+p[2]+'-'+p[0]+'/">'+p[1]+'</a> — '+Number(p[i]).toLocaleString('it-IT')+' '+label+'</li>').join('')+'</ol>';return}
+out.innerHTML='<p>'+res.length+' comuni:</p><ol>'+res.map(p=>'<li><a href="/comuni/'+p[2]+'-'+p[0]+'/">'+p[1]+'</a> — '+Number(p[i]).toLocaleString('it-IT')+' '+label+'</li>').join('')+'</ol>';return}
 const p=pts.find(x=>x[1].toLowerCase()===q.trim());
 out.innerHTML=p?'<p><a href="/comuni/'+p[2]+'-'+p[0]+'/">'+p[1]+'</a> — '+Number(p[5]).toLocaleString('it-IT')+' abitanti, FTTH '+p[6]+'%, reddito '+Number(p[7]).toLocaleString('it-IT')+' €</p>':'<p>Non ho capito. Prova con un indicatore e una soglia, o un nome di comune.</p>'}
 </script></body></html>""",encoding="utf-8")
