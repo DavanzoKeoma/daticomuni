@@ -856,6 +856,8 @@ def build_comune_html(
     if c.get("_vicini"):
         items = "".join(f'<li><a href="{comune_rel_url(city_slug(o))}">{esc(o["nome"])}</a> ({str(km).replace(".", ",")} km)</li>' for km,o in c["_vicini"])
         vicini_block = f'<section class="section"><h2>Comuni vicini</h2><ul>{items}</ul></section>'
+    if c.get("omi_medio"):
+        eco_block += f"<p>Quotazioni immobiliari residenziali OMI (Agenzia Entrate, 1° semestre 2026): da <strong>{format_int(c['omi_min'])} €/m²</strong> a <strong>{format_int(c['omi_max'])} €/m²</strong>, valore mediano {format_int(c['omi_medio'])} €/m².</p>"
     ist_rows = []
     if c.get("sindaco"): ist_rows.append(f"<p>Sindaco: <strong>{esc(c['sindaco'])}</strong> (IndicePA)</p>")
     if c.get("indirizzo_municipio") or c.get("cap"):
@@ -1468,7 +1470,7 @@ def generate(force: bool = False):
                nome_ripartizione, codice_ripartizione, altitudine_media,
                nuts_1, nuts_2, nuts_3, stato, data_istituzione, data_cessazione,
                fonte, licenza, ultimo_aggiornamento, pop_maschi, pop_femmine, pop_0_14, pop_15_64, pop_65_plus, capoluogo,
-               popolazione_2025, eta_media, indice_vecchiaia, reddito_medio, contribuenti, stranieri, sindaco, pec, cap, indirizzo_municipio, sito_istituzionale, codice_ipa, codice_fiscale_ente
+               popolazione_2025, eta_media, indice_vecchiaia, reddito_medio, contribuenti, stranieri, omi_min, omi_max, omi_medio, sindaco, pec, cap, indirizzo_municipio, sito_istituzionale, codice_ipa, codice_fiscale_ente
         FROM comuni
         ORDER BY nome
         """
