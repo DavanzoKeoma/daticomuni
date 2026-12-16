@@ -209,7 +209,7 @@ print("RIVOLUZIONE OK")
 
 # sitemap extra pages
 _sm=dist/"sitemap-extra.xml"
-_urls=["/mappa/","/classifiche/","/confronta/","/chiedi/","/fonti/"]+[f"/classifiche/{s}/" for s,_,_,_,_ in IND]
+_urls=["/mappa/","/classifiche/","/confronta/","/chiedi/","/fonti/","/dataset/"]+[f"/classifiche/{s}/" for s,_,_,_,_ in IND]
 _sm.write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f"<url><loc>https://daticomuni.it{u}</loc></url>" for u in _urls)+"</urlset>",encoding="utf-8")
 print("SITEMAP EXTRA OK")
 
@@ -222,5 +222,25 @@ _w.writerow(_cols)
 for r in rows: _w.writerow([r.get(c) for c in _cols])
 (dist/"dataset-comuni.csv").write_text("\ufeff"+_buf.getvalue(),encoding="utf-8")
 print("CSV OK")
+
+
+_ds=dist/"dataset"; _ds.mkdir(exist_ok=True)
+(_ds/"index.html").write_text("""<!DOCTYPE html><html lang=it><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>
+<title>Dataset comuni italiani CSV | DatiComuni.it</title>
+<meta name=description content="Dataset aperto dei 7.896 comuni italiani in CSV: popolazione, reddito, fibra FTTH, prezzi case OMI, età, stranieri, differenziata, sindaco. Fonti ufficiali, CC BY 4.0.">
+<link rel=canonical href="https://daticomuni.it/dataset/">
+<style>body{font-family:system-ui;max-width:900px;margin:2rem auto;padding:1rem;line-height:1.7}a{color:#0f766e}.btn{display:inline-block;background:#0f766e;color:#fff;padding:.8rem 1.4rem;border-radius:999px;text-decoration:none;font-weight:700}</style></head>
+<body><p><a href="/">DatiComuni.it</a> · <a href="/api/">API</a> · <a href="/fonti/">Fonti</a> · <a href="/classifiche/">Classifiche</a></p>
+<h1>Dataset dei comuni italiani</h1>
+<p>7.896 comuni, 12 colonne, fonti ufficiali aperte. Licenza CC BY 4.0: citare DatiComuni.it e la fonte originale.</p>
+<p><a class=btn href="/dataset-comuni.csv">Scarica il CSV</a></p>
+<ul><li>Popolazione, età media, stranieri — ISTAT POSAS/STRASA 1/1/2026, copertura 7.896</li>
+<li>Reddito medio — MEF anno d'imposta 2024, copertura 7.896</li>
+<li>Fibra FTTH — AGCOM 30/09/2026, copertura 7.895</li>
+<li>Prezzi case OMI — Agenzia Entrate 1° semestre 2026, copertura 7.867</li>
+<li>Raccolta differenziata — ISPRA, copertura 7.825</li>
+<li>Sindaco — IndicePA, copertura 7.892</li></ul>
+<p>Per integrazioni: <a href="/api/">API JSON</a> e <a href="/api/openapi.json">OpenAPI</a>.</p></body></html>""",encoding="utf-8")
+print("DATASET PAGE OK")
 
 print("LEGAL OK")
