@@ -1111,7 +1111,7 @@ def build_comune_html(
         {storia_block}
         {age_svg}
         {trend_block}
-        <div id="economia"><div id="casa">{eco_block}</div></div>
+        <div id="economia"><h3>Economia</h3><div id="casa"><h3>Casa e immobili</h3>{eco_block}</div></div>
       </section>
 
       {nav_cat}
