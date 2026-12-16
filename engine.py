@@ -45,6 +45,13 @@ def format_float(value, decimals: int = 2) -> str:
     return f"{float(value):.{decimals}f}".replace(".", ",")
 
 
+def format_date_it(value) -> str:
+    try:
+        return datetime.fromisoformat(str(value)).strftime("%d/%m/%Y")
+    except Exception:
+        return str(value)[:10]
+
+
 def esc(value) -> str:
     return html.escape(str(value if value is not None else "N/D"))
 
@@ -123,13 +130,11 @@ def render_footer(update_fallback: str) -> str:
   <div class=\"footer-grid\">
     <div class=\"footer-brand\">
       <a href=\"/\" class=\"footer-logo\">daticomuni<span class=\"dot\">.it</span></a>
-      <p class=\"footer-brand-desc\">Archivio nazionale dei comuni italiani. Dati pubblici, API e aggiornamento continuo su oltre 7.900 comuni.</p>
+      <p class=\"footer-brand-desc\">Dati pubblici su tutti i comuni italiani: popolazione, territorio, servizi, elezioni e prezzi, con le fonti sempre indicate.</p>
       <div class=\"transparency\">
         <div class=\"transparency-row\">Aggiornamento: <span data-dc-updated>{esc(update_fallback)}</span></div>
-        <div class=\"transparency-row\">Origine dati: ecosistema daticomuni.it</div>
+        <div class=\"transparency-row\">Fonti: <a href=\"/fonti/\">dati pubblici ufficiali</a></div>
         <div class=\"transparency-row\">Licenza: <a href=\"/licenza.html\">CC BY 4.0</a></div>
-        <div class=\"transparency-row\">Registrar: <a href=\"https://www.register.it\" rel=\"noopener noreferrer\" target=\"_blank\">Register.it</a></div>
-        <div class=\"transparency-row\">Host: <a href=\"https://www.cloudflare.com\" rel=\"noopener noreferrer\" target=\"_blank\">Cloudflare Pages</a></div>
       </div>
     </div>
 
@@ -150,13 +155,12 @@ def render_footer(update_fallback: str) -> str:
         <li><a href=\"/api/\">API pubblica</a></li>
         <li><a href=\"/api/\">Documentazione API</a></li>
         <li><a href=\"/api/openapi.json\">OpenAPI spec</a></li>
-        <li><a href=\"/robots.txt\">robots.txt</a></li>
         <li><a href=\"/api/v1/comuni.json\">Indice API comuni</a></li>
       </ul>
     </div>
 
     <div class=\"footer-col\">
-      <p class=\"footer-col-title\">Legal</p>
+      <p class=\"footer-col-title\">Note legali</p>
       <ul class=\"footer-links\">
         <li><a href=\"/privacy.html\">Privacy policy</a></li>
         <li><a href=\"/cookie.html\">Cookie policy</a></li>
@@ -165,13 +169,13 @@ def render_footer(update_fallback: str) -> str:
         <li><a href=\"/licenza.html\">Licenza dati</a></li>
         <li><a href=\"/partner.html\">Partner</a></li>
       </ul>
-      <a href=\"mailto:keomadavanzo@gmail.com?subject=Richiesta%20spazio%20pubblicitario%20su%20daticomuni.it&body=Ciao%2C%0A%0ASono%20interessato%20ad%20uno%20spazio%20pubblicitario%20su%20daticomuni.it.%0A%0ADettagli%3A%0A-%20Tipo%20di%20spazio%20(home%20%2F%20pagine%20comuni%20%2F%20altro)%3A%20%0A-%20Periodo%20desiderato%3A%20%0A-%20Budget%20indicativo%3A%20%0A%0AGrazie\" class=\"adv-link\">Spazio pubblicitario?</a>
+      <a href=\"mailto:keomadavanzo@gmail.com?subject=Richiesta%20spazio%20pubblicitario%20su%20daticomuni.it&body=Ciao%2C%0A%0ASono%20interessato%20ad%20uno%20spazio%20pubblicitario%20su%20daticomuni.it.%0A%0ADettagli%3A%0A-%20Tipo%20di%20spazio%20(home%20%2F%20pagine%20comuni%20%2F%20altro)%3A%20%0A-%20Periodo%20desiderato%3A%20%0A-%20Budget%20indicativo%3A%20%0A%0AGrazie\" class=\"adv-link\">Pubblicità su DatiComuni</a>
     </div>
   </div>
 
   <div class=\"footer-bottom\">
     <div class=\"footer-copy\">© 2024-2026 daticomuni.it - Tutti i diritti riservati.</div>
-    <div class=\"footer-powered\">Powered with &#9829; by Keoma · Italy, Jesolo (VE)</div>
+    <div class=\"footer-powered\">DatiComuni.it · Jesolo (VE)</div>
     <div class=\"footer-contacts\">
       <a href=\"mailto:keomadavanzo@gmail.com?subject=daticomuni.it\" class=\"contact-icon\" aria-label=\"Invia email\">Mail</a>
       <a href=\"https://wa.me/393335340885\" class=\"contact-icon\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"WhatsApp\">WhatsApp</a>
@@ -381,6 +385,23 @@ def render_shared_css() -> str:
   }
   @media (max-width: 680px) {
     .footer-grid { grid-template-columns: 1fr; }
+  }
+  /* P1 mobile: chip azioni/categorie, griglia schede, link correlati toccabili */
+  body .action-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}
+  body .action-chip,body .cat-chip{display:inline-flex;align-items:center;min-height:44px;padding:.55rem 1rem;border-radius:999px;text-decoration:none;font-weight:600}
+  body .action-chip{background:#0f766e;color:#fff;border:0;font-size:1rem;cursor:pointer}
+  body .action-chip:hover{background:#115e59;text-decoration:none}
+  body .cat-chip{background:#e7f0f8;color:#0b4a6f;border:1px solid #bdd7ea}
+  body .cat-chip:hover{background:#d3e6f5;text-decoration:none}
+  @media(max-width:640px){
+   body .grid{grid-template-columns:1fr 1fr;gap:8px}
+   body .stats{grid-template-columns:1fr 1fr;gap:8px}
+   body .box,body .stat{padding:10px}
+   body .action-chip{flex:1 1 44%;justify-content:center;text-align:center}
+   body .link-cluster ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+   body .link-cluster li a{display:block;padding:.6rem .8rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;text-decoration:none}
+   body .footer-grid{grid-template-columns:1fr 1fr;gap:1rem;padding:1.2rem 1rem}
+   body .footer-brand{grid-column:1/-1}
   }
 """
 
@@ -690,7 +711,7 @@ def build_home_html(comuni: List[Dict], generated_at: str) -> str:
 <main class=\"wrap\">
   <section class=\"hero\">
     <h1>Dati Comuni Italiani</h1>
-    <p class=\"lead\">Catalogo nazionale con {format_int(total)} comuni · pagine statiche SEO · API pubbliche per dati territoriali e moduli contestuali.</p>
+    <p class=\"lead\">Popolazione, territorio, casa, elezioni e servizi di tutti i {format_int(total)} comuni italiani, da fonti pubbliche ufficiali.</p>
   </section>
 
   {slot_home_hero}
@@ -705,7 +726,7 @@ def build_home_html(comuni: List[Dict], generated_at: str) -> str:
     <div class=\"stat\"><span>Comuni pubblicati</span><strong>{format_int(total)}</strong></div>
     <div class=\"stat\"><span>Regioni coperte</span><strong>{format_int(regioni)}</strong></div>
     <div class=\"stat\"><span>Province coperte</span><strong>{format_int(province)}</strong></div>
-    <div class=\"stat\"><span>Aggiornato il</span><strong>{esc(generated_at[:19].replace('T', ' '))}</strong></div>
+    <div class=\"stat\"><span>Aggiornato il</span><strong>{esc(format_date_it(generated_at))}</strong></div>
   </section>
 
   {slot_home_mid}
@@ -727,7 +748,7 @@ def build_home_html(comuni: List[Dict], generated_at: str) -> str:
   {slot_home_footer}
 </main>
 
-{render_footer(esc(generated_at[:19].replace('T', ' ')))}
+{render_footer(esc(format_date_it(generated_at)))}
 {render_consent_banner()}
 {render_runtime_script()}
 <script>
@@ -773,7 +794,7 @@ function handleSearch(q) {{
   const totalHits = hits.length;
   const note = totalHits >= 50
     ? '<p style="color:var(--muted);font-size:.9rem;margin:4px 0 8px">Mostrati i primi 50 risultati.</p>'
-    : `<p style="color:var(--muted);font-size:.9rem;margin:4px 0 8px">${{totalHits}} comuni trovati.</p>`;
+    : `<p style="color:var(--muted);font-size:.9rem;margin:4px 0 8px">${{totalHits}} ${{totalHits===1?'comune trovato':'comuni trovati'}}.</p>`;
 
   root.innerHTML = note + hits.map(item => `
     <div class="search-hit">
@@ -943,7 +964,7 @@ def build_comune_html(
         v=str(val).replace(".",",") if isinstance(val,float) else str(val)
         return f'<div style="margin:.6rem 0"><strong>{label}: {v}{unit if unit=="%" else " "+unit}</strong> · percentile nazionale {pct}<div style="background:#e2e8f0;border-radius:999px;height:10px"><div style="background:#0f766e;height:10px;border-radius:999px;width:{pct}%"></div></div></div>'
     ind_block = '<section class="section"><h2>Indicatori a colpo d\'occhio</h2>' + _bar("Reddito medio", format_int(c.get("reddito_medio")) if c.get("reddito_medio") else None, c.get("_pct_reddito"), "€") + _bar("Fibra FTTH", c.get("ftth_pct"), c.get("_pct_ftth"), "%") + _bar("Prezzo case OMI mediano", format_int(c.get("omi_medio")) if c.get("omi_medio") else None, c.get("_pct_omi"), "€/m²") + _bar("Età media", c.get("eta_media"), c.get("_pct_eta"), "anni") + _bar("Raccolta differenziata", c.get("differenziata_pct"), c.get("_pct_diff"), "%") + '<p><a href="/classifiche/">Classifiche nazionali</a> · <a href="/fonti/">Fonti e licenze</a></p></section>'
-    nav_cat = ind_block + f'<section class="section"><p><a href="/mappa/?c={esc(c["codice_istat"])}"><strong>Mostra sulla mappa</strong></a> · <a href="/confronta/?a={esc(c["codice_istat"])}"><strong>Confronta con altri comuni</strong></a> · <a href="#cartolina"><strong>Crea la cartolina</strong></a> · <button onclick="navigator.clipboard.writeText(location.href);this.textContent=\'Link copiato\'">Copia il link</button></p></section><nav class="section"><strong>Categorie:</strong> ' + " · ".join(f'<a href="#{i}">{t}</a>' for i,t in [("amministrazione","Amministrazione"),("casa","Casa e immobili"),("vicini","Comuni vicini e simili"),("economia","Economia"),("elezioni","Elezioni"),("istruzione","Istruzione"),("popolazione","Popolazione"),("salute","Salute e sicurezza"),("servizi-cat","Servizi, trasporti e cultura"),("territorio","Territorio e ambiente")]) + f' · <a href="/confronta/?a={esc(c["codice_istat"])}">Confronta comuni</a></nav>'
+    nav_cat = ind_block + f'<section class="section"><div class="action-row"><a class="action-chip" href="/mappa/?c={esc(c["codice_istat"])}">Mostra sulla mappa</a><a class="action-chip" href="/confronta/?a={esc(c["codice_istat"])}">Confronta con altri comuni</a><a class="action-chip" href="#cartolina">Crea la cartolina</a><button class="action-chip" onclick="navigator.clipboard.writeText(location.href);this.textContent=\'Link copiato\'">Copia il link</button></div></section><nav class="section"><strong>Categorie</strong><div class="action-row">' + "".join(f'<a class="cat-chip" href="#{i}">{t}</a>' for i,t in [("amministrazione","Amministrazione"),("casa","Casa e immobili"),("vicini","Comuni vicini e simili"),("economia","Economia"),("elezioni","Elezioni"),("istruzione","Istruzione"),("popolazione","Popolazione"),("salute","Salute e sicurezza"),("servizi-cat","Servizi, trasporti e cultura"),("territorio","Territorio e ambiente")]) + '</div></nav>'
     mappa_block = ""
     if c.get("latitudine") and c.get("_vicini"):
         pts = ""
@@ -1130,7 +1151,7 @@ def build_comune_html(
     <div>
       <section class=\"section\" id=\"amministrazione\">
         <h2>Amministrazione</h2>
-        <p>Il comune di <strong>{denom_ufficiale}</strong> appartiene a una unita territoriale di tipo <strong>{tipo_prov if tipo_prov else 'N/D'}</strong>, nella provincia di <strong>{nome_prov}</strong>{(' (' + sigla_prov + ')') if sigla_prov else ''}, regione <strong>{nome_reg}</strong>.</p>
+        <p>Il comune di <strong>{denom_ufficiale}</strong> appartiene a una unità territoriale di tipo <strong>{tipo_prov if tipo_prov else 'N/D'}</strong>, nella provincia di <strong>{nome_prov}</strong>{(' (' + sigla_prov + ')') if sigla_prov else ''}, regione <strong>{nome_reg}</strong>.</p>
         <p>Ripartizione geografica: <strong>{nome_ripartizione if nome_ripartizione else 'N/D'}</strong>.</p>
         {('<p>Codice ISTAT provincia: <strong>' + cod_prov + '</strong> · Codice ISTAT regione: <strong>' + cod_reg + '</strong>.</p>') if cod_prov else ''}
         {('<p>Codici NUTS: <strong>' + nuts1 + '</strong> (NUTS 1) · <strong>' + nuts2 + '</strong> (NUTS 2) · <strong>' + nuts3 + '</strong> (NUTS 3).</p>') if nuts3 else ''}
@@ -1146,7 +1167,7 @@ def build_comune_html(
       <section class=\"section\" id=\"popolazione\">
         <h2>Popolazione</h2>
         <p>Popolazione residente: <strong>{format_int(c.get('popolazione'))}</strong> abitanti.</p>
-        <p>Densita abitativa: <strong>{format_float(density) if density else 'N/D'}</strong> abitanti/km².</p>
+        <p>Densità abitativa: <strong>{format_float(density) if density else 'N/D'}</strong> abitanti/km².</p>
         <p>Codice ISTAT: <strong>{istat}</strong>{(' · Codice catastale: <strong>' + catastale + '</strong>') if catastale else ''}.</p>
         {age_block}
         {rank_block}
@@ -1167,7 +1188,7 @@ def build_comune_html(
       {faq_block}
       <section class=\"section\" id=\"servizi\">
         <h2>Servizi e API</h2>
-        <p>Questa pagina integra dataset consolidati ed endpoint versionati daticomuni.it.</p>
+        <p>I dati di questa scheda provengono da fonti pubbliche ufficiali: <a href="/fonti/">fonti e licenze</a>.</p>
         <div class=\"api\">
           <a href=\"/api/v1/comuni/{istat}.json\">JSON comune</a>
           </div>
@@ -1183,7 +1204,7 @@ def build_comune_html(
       {slot_telecom}
 
       <section class=\"section\">
-        <h2>Qualita dato</h2>
+        <h2>Qualità del dato</h2>
         <p>Punteggio completezza campi principali: <strong>{quality}%</strong>.</p>
         <p>Stato: <span class=\"badge {badge}\">{badge}</span></p>
       </section>
@@ -1213,10 +1234,10 @@ def build_comune_html(
   </section>
 
   {slot_footer}
-  <p class=\"small\">Aggiornamento pagina: {esc(generated_at[:19].replace('T', ' '))} · Origine dati: daticomuni.it · Licenza: CC-BY 4.0</p>
+  <p class=\"small\">Aggiornata il {esc(format_date_it(generated_at))} · Licenza dati: CC BY 4.0</p>
 </main>
 
-{render_footer(esc(generated_at[:19].replace('T', ' ')))}
+{render_footer(esc(format_date_it(generated_at)))}
 {render_consent_banner()}
 {render_runtime_script()}
 <script>
@@ -1235,23 +1256,24 @@ def build_comune_html(
         const wdirs = ['N','NE','E','SE','S','SO','O','NO'];
         const wdir = wdirs[Math.round((cw.winddirection||0)/45)%8];
         const wcode = cw.weathercode || 0;
-        const icon = wcode===0?(cw.is_day?'SOLE':'SERENO'):wcode<=3?'NUVOLE':wcode<=48?'FOSCHIA':wcode<=67?'PIOGGIA':wcode<=77?'NEVE':wcode<=82?'PIOGGIA':'TEMPORALE';
+        const icon = wcode===0?(cw.is_day?'Sole':'Sereno'):wcode<=3?'Nuvoloso':wcode<=48?'Foschia':wcode<=67?'Pioggia':wcode<=77?'Neve':wcode<=82?'Pioggia':'Temporale';
+        const itNum = v => v==null?'N/D':Number(v).toLocaleString('it-IT',{{maximumFractionDigits:1}});
         let fcHtml = '';
         const dates = (daily.time||[]).slice(0,7);
         const tmax = daily.temperature_2m_max||[];
         const tmin = daily.temperature_2m_min||[];
         dates.forEach((d,i) => {{
           const label = new Date(d).toLocaleDateString('it-IT',{{weekday:'short'}});
-          fcHtml += `<div class="fc-day"><span>${{label}}</span><strong>${{tmax[i]!=null?tmax[i]+'°':'--'}}</strong><span style="color:#94a3b8">${{tmin[i]!=null?tmin[i]+'°':'--'}}</span></div>`;
+          fcHtml += `<div class="fc-day"><span>${{label}}</span><strong>${{tmax[i]!=null?itNum(tmax[i])+'°':'--'}}</strong><span style="color:#94a3b8">${{tmin[i]!=null?itNum(tmin[i])+'°':'--'}}</span></div>`;
         }});
         document.getElementById('meteo-body').innerHTML = `
-          <div class="weather-temp">${{icon}} ${{cw.temperature!=null?cw.temperature+'°C':'N/D'}}</div>
+          <div class="weather-temp">${{icon}} ${{cw.temperature!=null?itNum(cw.temperature)+' °C':'N/D'}}</div>
           <div class="weather-details">
-            <span>Vento: ${{cw.windspeed!=null?cw.windspeed+' km/h':'N/D'}} ${{wdir}}</span>
-            <span>${{cw.time?cw.time.replace('T',' '):''}}</span>
+            <span>Vento: ${{cw.windspeed!=null?itNum(cw.windspeed)+' km/h':'N/D'}} ${{wdir}}</span>
+            <span>${{cw.time?'Aggiornato alle '+cw.time.slice(11,16):''}}</span>
           </div>
           ${{fcHtml?'<div class="forecast-grid">'+fcHtml+'</div>':''}}
-          <p style="font-size:.78rem;color:#94a3b8;margin-top:6px">Feed meteo aggregato daticomuni.it · aggiornato in tempo reale</p>`;
+          <p style="font-size:.78rem;color:#94a3b8;margin-top:6px">Meteo Open-Meteo, aggiornato in tempo reale</p>`;
       }})
       .catch(() => {{
         document.getElementById('meteo-body').innerHTML = '<p style="color:#94a3b8;font-size:.9rem">Dati meteo temporaneamente non disponibili.</p>';
@@ -1349,9 +1371,9 @@ def build_simple_listing_page(title: str, description: str, canonical: str, cont
   {slot_listing_top}
   {content_html}
   {slot_listing_bottom}
-  <p class=\"small\">Aggiornato: {esc(generated_at[:19].replace('T', ' '))}</p>
+  <p class=\"small\">Aggiornato: {esc(format_date_it(generated_at))}</p>
 </main>
-{render_footer(esc(generated_at[:19].replace('T', ' ')))}
+{render_footer(esc(format_date_it(generated_at)))}
 {render_consent_banner()}
 {render_runtime_script()}
 </body>
@@ -1445,7 +1467,7 @@ def build_statistiche_page(comuni: List[Dict], generated_at: str) -> str:
     <article class=\"card\"><h3>Comuni censiti</h3><p>{format_int(len(comuni))}</p></article>
     <article class=\"card\"><h3>Popolazione aggregata</h3><p>{format_int(popolazione)}</p></article>
     <article class=\"card\"><h3>Superficie aggregata (km²)</h3><p>{format_float(superficie)}</p></article>
-    <article class=\"card\"><h3>Densita media (ab/km²)</h3><p>{format_float(density)}</p></article>
+    <article class=\"card\"><h3>Densità media (ab/km²)</h3><p>{format_float(density)}</p></article>
   </div>
 """
     return build_simple_listing_page(
@@ -1551,7 +1573,7 @@ def upgrade_existing_top_page(
     content = re.sub(r"(?is)<footer[^>]*>.*?</footer>", "", content)
     content = re.sub(r"(?is)<div id=\"dc-consent\".*?</script>\s*", "", content)
 
-    append_block = "\n" + render_footer(esc(generated_at[:19].replace("T", " "))) + "\n"
+    append_block = "\n" + render_footer(esc(format_date_it(generated_at))) + "\n"
     append_block += render_consent_banner() + "\n" + render_runtime_script() + "\n"
 
     if "</body>" in content:
