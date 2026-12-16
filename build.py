@@ -134,4 +134,20 @@ for(const [k,label] of fields){h+='<tr><th align=left>'+label+'</th>'+rows.map(r
 document.getElementById('out').innerHTML=h+'</table>'}
 if(q.get('a'))go();
 </script></body></html>""", encoding="utf-8")
+mappa = dist / "mappa"; mappa.mkdir(exist_ok=True)
+pts = [[r["codice_istat"], r["nome"], round(r["latitudine"],3), round(r["longitudine"],3), r.get("popolazione"), r.get("ftth_pct")] for r in rows if r.get("latitudine")]
+(mappa / "punti.json").write_text(json.dumps(pts, ensure_ascii=False, separators=(",",":")), encoding="utf-8")
+(mappa / "index.html").write_text("""<!DOCTYPE html><html lang=it><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Mappa dei comuni italiani | DatiComuni.it</title></head>
+<body style='font-family:system-ui;max-width:1100px;margin:1rem auto;padding:1rem'><h1>Mappa dei 7.896 comuni italiani</h1>
+<p>Ogni punto è un comune. Colore: copertura fibra FTTH AGCOM (verde alta, rosso bassa). Clicca un punto per aprire la scheda.</p>
+<canvas id=m width=1000 height=900 style='width:100%;background:#f8fafc;border-radius:12px'></canvas><p id=info></p><script>
+fetch('punti.json').then(r=>r.json()).then(pts=>{const c=document.getElementById('m'),x=c.getContext('2d');
+const proj=p=>[60+(p[3]-6.6)*95,880-(p[2]-35.4)*88];
+for(const p of pts){const [px,py]=proj(p);const f=p[5]==null?50:p[5];
+x.fillStyle=f>80?'#0f766e':f>50?'#65a30d':f>25?'#d97706':'#dc2626';
+x.beginPath();x.arc(px,py,Math.max(1.6,Math.sqrt(p[4]||100)/90),0,7);x.fill()}
+c.onclick=e=>{const r=c.getBoundingClientRect(),mx=(e.clientX-r.left)*1000/r.width,my=(e.clientY-r.top)*900/r.height;
+let best=null,bd=1e9;for(const p of pts){const [px,py]=proj(p),d=(px-mx)**2+(py-my)**2;if(d<bd){bd=d;best=p}}
+if(best&&bd<900){document.getElementById('info').innerHTML='<a href="/comuni/">'+best[1]+'</a> — '+best[4]+' abitanti, FTTH '+best[5]+'% (codice '+best[0]+')'}}});
+</script></body></html>""", encoding="utf-8")
 print("LEGAL OK")
