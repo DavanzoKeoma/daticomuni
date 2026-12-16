@@ -139,7 +139,7 @@ def render_footer(update_fallback: str) -> str:
         <li><a href=\"/comuni/\">Tutti i comuni</a></li>
         <li><a href=\"/regioni/\">Regioni</a></li>
         <li><a href=\"/province/\">Province</a></li>
-        <li><a href=\"/statistiche/\">Statistiche nazionali</a></li>
+        <li><a href=\"/mappa/\">Mappa coropletica</a></li><li><a href=\"/classifiche/\">Classifiche</a></li><li><a href=\"/confronta/\">Confronta comuni</a></li><li><a href=\"/chiedi/\">Chiedi ai dati</a></li><li><a href=\"/fonti/\">Fonti e licenze</a></li>
         <li><a href=\"/sitemap.xml\">Sitemap</a></li>
       </ul>
     </div>
@@ -204,6 +204,30 @@ def render_shared_css() -> str:
   svg,img,canvas { max-width:100%; height:auto; }
   body { overflow-x:hidden; }
   .section { overflow-wrap:break-word; }
+  /* Design system 2026 */
+  body{font-size:17px;line-height:1.65;background:#f1f5f9}
+  .site-header{position:sticky;top:0;z-index:50;background:#0b1f3a;color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+  .site-header .inner{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;padding:.7rem 1rem}
+  .site-header .brand{color:#5eead4;font-weight:800;font-size:1.25rem;text-decoration:none;margin-right:auto}
+  .site-header nav{display:flex;flex-wrap:wrap;gap:.3rem}
+  .site-header nav a{color:#e2e8f0;text-decoration:none;padding:.45rem .8rem;border-radius:999px;font-size:.95rem}
+  .site-header nav a:hover{background:#164e63;color:#fff}
+  main,.wrap,.container{max-width:1100px;margin:auto;padding:1rem}
+  .section{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:1.2rem;margin:1rem 0;box-shadow:0 1px 4px rgba(15,23,42,.06)}
+  .section h2{color:#0b1f3a;margin-top:0;font-size:1.35rem}
+  .section h3{color:#0f766e}
+  a{color:#0f766e}
+  button,.btn{display:inline-block;background:#0f766e;color:#fff;border:0;border-radius:999px;padding:.65rem 1.2rem;font-size:1rem;cursor:pointer;text-decoration:none;min-height:44px}
+  button:hover,.btn:hover{background:#115e59}
+  input,select{padding:.65rem 1rem;border:1px solid #cbd5e1;border-radius:999px;font-size:1rem;max-width:100%}
+  table{width:100%;border-collapse:collapse}td,th{padding:.5rem;border-bottom:1px solid #e2e8f0;text-align:left}
+  .dc-footer{background:#0b1f3a;color:#cbd5e1;margin-top:2rem}
+  .dc-footer a{color:#5eead4}
+  .footer-grid{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;padding:2rem 1rem}
+  .footer-links{list-style:none;padding:0}.footer-links li{margin:.4rem 0}
+  .footer-bottom{max-width:1100px;margin:auto;padding:1rem;border-top:1px solid #1e3a5f;display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between}
+  @media(max-width:640px){body{font-size:16px}.site-header nav a{padding:.35rem .6rem;font-size:.9rem}.section{padding:1rem;border-radius:12px}}
+
   body { margin:0; font-family:"Source Sans 3","Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
   a { color: var(--brand); }
   .ad-slot { margin: 14px 0; min-height: 0; }
@@ -501,7 +525,7 @@ def render_header_nav() -> str:
       <a href=\"/comuni/\">Comuni</a>
       <a href=\"/regioni/\">Regioni</a>
       <a href=\"/province/\">Province</a>
-      <a href=\"/api/\">API Docs</a>
+      <a href=\"/mappa/\">Mappa</a><a href=\"/classifiche/\">Classifiche</a><a href=\"/confronta/\">Confronta</a><a href=\"/chiedi/\">Chiedi ai dati</a><a href=\"/api/\">API</a>
     </nav>
   </div>
 </header>
