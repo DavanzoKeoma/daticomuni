@@ -875,6 +875,14 @@ def build_comune_html(
         <p><a href="https://www.pianetafibra.it/?utm_source=daticomuni&amp;utm_medium=affiliazione&amp;utm_campaign=comune_{esc(c['codice_istat'])}" rel="sponsored noopener noreferrer" target="_blank"><strong>Verifica Copertura al Civico →</strong></a></p>
         <p><small>Attivazione online in 2 minuti • Nessun vincolo • Assistenza tecnica italiana. Link di affiliazione: se attivi una linea potremmo ricevere una commissione, senza costi aggiuntivi per te.</small></p></section>"""
     terr_block = ('<section class="section"><h2>Territorio, servizi e connettività</h2>' + "".join(terr_rows) + "</section>") if terr_rows else ""
+    age_svg = ""
+    if c.get("pop_0_14") is not None and pop:
+        bands = [("0-14", c["pop_0_14"]), ("15-64", c["pop_15_64"]), ("65+", c["pop_65_plus"])]
+        bars = ""
+        for i,(label,v) in enumerate(bands):
+            w = round(260*v/pop)
+            bars += f'<rect x="70" y="{i*26+4}" width="{w}" height="18" fill="#2e7d6b"/><text x="0" y="{i*26+18}" font-size="12">{label}</text><text x="{76+w}" y="{i*26+18}" font-size="12">{round(100*v/pop,1)}%</text>'
+        age_svg = f'<svg width="380" height="82" role="img" aria-label="Struttura per età">{bars}</svg>'
     ist_rows = []
     if c.get("sindaco"): ist_rows.append(f"<p>Sindaco: <strong>{esc(c['sindaco'])}</strong> (IndicePA)</p>")
     if c.get("indirizzo_municipio") or c.get("cap"):
@@ -1068,6 +1076,7 @@ def build_comune_html(
         <p>Codice ISTAT: <strong>{istat}</strong>{(' · Codice catastale: <strong>' + catastale + '</strong>') if catastale else ''}.</p>
         {age_block}
         {rank_block}
+        {age_svg}
         {trend_block}
         {eco_block}
       </section>
