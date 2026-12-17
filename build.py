@@ -124,13 +124,13 @@ legal_page("partner.html", "Partner", """
 <p>Per integrazioni dati, spazi informativi o collaborazioni sul progetto DatiComuni.it scrivi a <a href="mailto:keomadavanzo@gmail.com">keomadavanzo@gmail.com</a>.</p>""")
 (dist / "api.html").write_text('<!doctype html><html lang="it"><head><meta charset="utf-8"><title>API | DatiComuni.it</title><link rel="canonical" href="https://daticomuni.it/api/"><meta http-equiv="refresh" content="0; url=/api/"></head><body><p><a href="/api/">Documentazione API DatiComuni.it</a></p></body></html>')
 conf = dist / "confronta"; conf.mkdir(exist_ok=True)
-(conf / "index.html").write_text("""<!DOCTYPE html><html lang=it><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Confronta comuni italiani | DatiComuni.it</title></head><body style='font-family:system-ui;max-width:1000px;margin:2rem auto;padding:1rem'><h1>Confronta fino a quattro comuni</h1><p>Inserisci i codici ISTAT separati da virgola (es. 027019,058091).</p><input id=codes size=40><button onclick=go()>Confronta</button><div id=out></div><script>
+(conf / "index.html").write_text("""<!DOCTYPE html><html lang=it><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>Confronta comuni italiani | DatiComuni.it</title></head><body style='font-family:system-ui;max-width:1000px;margin:2rem auto;padding:1rem;line-height:1.6'><p><a href="/">DatiComuni.it</a> · <a href="/mappa/">Mappa</a> · <a href="/classifiche/">Classifiche</a> · <a href="/chiedi/">Chiedi ai dati</a></p><h1>Confronta fino a quattro comuni</h1><p>Inserisci i codici ISTAT separati da virgola (es. 027019,058091).</p><input id=codes size=40><button onclick=go()>Confronta</button><div id=out></div><script>
 const q=new URLSearchParams(location.search); if(q.get('a'))document.getElementById('codes').value=q.get('a');
 async function go(){const codes=document.getElementById('codes').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,4);
 const rows=await Promise.all(codes.map(async c=>{const r=await fetch('/api/v1/comuni/'+c+'.json');return r.ok?await r.json():null}));
 const fields=[['nome','Comune'],['popolazione','Abitanti'],['reddito_medio','Reddito medio €'],['ftth_pct','FTTH %'],['omi_medio','OMI mediano €/m²'],['eta_media','Età media'],['stranieri','Stranieri'],['differenziata_pct','Differenziata %'],['sindaco','Sindaco']];
 let h='<table border=1 cellpadding=8 style=border-collapse:collapse;margin-top:1rem>';
-for(const [k,label] of fields){h+='<tr><th align=left>'+label+'</th>'+rows.map(r=>'<td>'+(r&&r[k]!=null?r[k]:'—')+'</td>').join('')+'</tr>'}
+for(const [k,label] of fields){h+='<tr><th align=left>'+label+'</th>'+rows.map(r=>'<td>'+(r&&r[k]!=null?(typeof r[k]==='number'?r[k].toLocaleString('it-IT'):r[k]):'—')+'</td>').join('')+'</tr>'}
 document.getElementById('out').innerHTML=h+'</table>'}
 if(q.get('a'))go();
 </script></body></html>""", encoding="utf-8")
