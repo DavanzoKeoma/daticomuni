@@ -902,7 +902,7 @@ def build_comune_html(
                      f"Maschi {format_int(c.get('pop_maschi'))}, femmine {format_int(c.get('pop_femmine'))}.</p>")
     rank_block = ""
     if c.get("_rank_pop"):
-        rank_block = (f"<p>Posizione nazionale per popolazione: <strong>{format_int(c['_rank_pop'])}°</strong> su 7.896 comuni "
+        rank_block = (f"<p>Posizione nazionale per popolazione: <strong>{format_int(c['_rank_pop'])}°</strong> su 7.894 comuni "
                       f"(percentile {str(c['_percentile']).replace('.', ',')}).</p>")
     trend_block = ""
     if c.get("popolazione_2025") and pop:
