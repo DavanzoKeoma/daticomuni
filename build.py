@@ -233,13 +233,13 @@ _ds=dist/"dataset"; _ds.mkdir(exist_ok=True)
 <body><p><a href="/">DatiComuni.it</a> · <a href="/api/">API</a> · <a href="/fonti/">Fonti</a> · <a href="/classifiche/">Classifiche</a></p>
 <h1>Dataset dei comuni italiani</h1>
 <p>7.896 comuni, 12 colonne, fonti ufficiali aperte. Licenza CC BY 4.0: citare DatiComuni.it e la fonte originale.</p>
-<p><a class=btn href="/dataset-comuni.csv">Scarica il CSV</a></p>
+<p><a class=btn href="/dataset-comuni.csv">Scarica il CSV</a> 652 KB, separatore punto e virgola, UTF-8. Colonne: codice_istat, nome, sigla_provincia, nome_regione, popolazione, reddito_medio, ftth_pct, omi_medio, eta_media, stranieri, differenziata_pct, sindaco.</p>
 <ul><li>Popolazione, età media, stranieri — ISTAT POSAS/STRASA 1/1/2026, copertura 7.896</li>
 <li>Reddito medio — MEF anno d'imposta 2024, copertura 7.896</li>
 <li>Fibra FTTH — AGCOM 30/09/2026, copertura 7.895</li>
 <li>Prezzi case OMI — Agenzia Entrate 1° semestre 2026, copertura 7.867</li>
-<li>Raccolta differenziata — ISPRA, copertura 7.825</li>
-<li>Sindaco — IndicePA, copertura 7.892</li></ul>
+<li>Raccolta differenziata — ISPRA 2024, copertura 7.825 su 7.896</li>
+<li>Sindaco — IndicePA aggiornato 2026, copertura 7.892 su 7.896</li></ul>
 <p>Per integrazioni: <a href="/api/">API JSON</a> e <a href="/api/openapi.json">OpenAPI</a>.</p></body></html>""",encoding="utf-8")
 print("DATASET PAGE OK")
 
