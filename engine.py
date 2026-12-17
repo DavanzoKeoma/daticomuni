@@ -936,7 +936,7 @@ def build_comune_html(
     if c.get("consumo_suolo_pct") is not None:
         terr_rows.append(f"<p>Suolo consumato: <strong>{_n(c['consumo_suolo_pct'])}%</strong> del territorio (ISPRA).</p>")
     if c.get("farmacie") is not None:
-        terr_rows.append(f"<p>Farmacie: <strong>{format_int(c['farmacie'])}</strong> · Scuole (plessi MIUR): <strong>{format_int(c.get('scuole'))}</strong> · Unità locali di imprese: <strong>{format_int(c.get('imprese_ul'))}</strong> · Posti letto turistici: <strong>{format_int(c.get('turismo_letti'))}</strong> · Punti di ricarica EV: <strong>{format_int(c.get('ev_punti'))}</strong>.</p>")
+        terr_rows.append(f"<div id=\"salute\"><h3>Salute e sicurezza</h3></div><div id=\"istruzione\"><h3>Istruzione</h3></div><p>Farmacie: <strong>{format_int(c['farmacie'])}</strong> · Scuole (plessi MIUR): <strong>{format_int(c.get('scuole'))}</strong> · Unità locali di imprese: <strong>{format_int(c.get('imprese_ul'))}</strong> · Posti letto turistici: <strong>{format_int(c.get('turismo_letti'))}</strong> · Punti di ricarica EV: <strong>{format_int(c.get('ev_punti'))}</strong>.</p>")
     cta_fibra = ""
     if c.get("ftth_pct") is not None:
         cta_fibra = f"""<section class="section"><h2>Verifica l'attivabilità della Fibra a {esc(c['nome'])} al tuo civico</h2>
