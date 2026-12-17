@@ -721,6 +721,7 @@ def build_home_html(comuni: List[Dict], generated_at: str) -> str:
   <section class=\"hero\">
     <h1>Dati Comuni Italiani</h1>
     <p class=\"lead\">Popolazione, territorio, casa, elezioni e servizi di tutti i {format_int(total)} comuni italiani, da fonti pubbliche ufficiali.</p>
+    <nav class=\"links\" aria-label=\"Scorciatoie\" style=\"margin-top:14px\"><a href=\"/mappa/\">🗺️ Mappa</a><a href=\"/classifiche/\">🏆 Classifiche</a><a href=\"/confronta/\">⚖️ Confronta</a><a href=\"/chiedi/\">💬 Chiedi ai dati</a><a href=\"/dataset/\">⬇️ Dataset CSV</a><a href=\"/fonti/\">📚 Fonti</a></nav>
   </section>
 
   {slot_home_hero}
@@ -968,11 +969,11 @@ def build_comune_html(
         except Exception:
             storia_block = ""
 
-    def _bar(label,val,pct,unit):
+    def _bar(label,val,pct,unit,fonte=""):
         if val is None or pct is None: return ""
         v=str(val).replace(".",",") if isinstance(val,float) else str(val)
-        return f'<div style="margin:.6rem 0"><strong>{label}: {v}{unit if unit=="%" else " "+unit}</strong> · percentile nazionale {pct}<div style="background:#e2e8f0;border-radius:999px;height:10px"><div style="background:#0f766e;height:10px;border-radius:999px;width:{pct}%"></div></div></div>'
-    ind_block = '<section class="section"><h2>Indicatori a colpo d\'occhio</h2>' + _bar("Reddito medio", format_int(c.get("reddito_medio")) if c.get("reddito_medio") else None, c.get("_pct_reddito"), "€") + _bar("Fibra FTTH", c.get("ftth_pct"), c.get("_pct_ftth"), "%") + _bar("Prezzo case OMI mediano", format_int(c.get("omi_medio")) if c.get("omi_medio") else None, c.get("_pct_omi"), "€/m²") + _bar("Età media", c.get("eta_media"), c.get("_pct_eta"), "anni") + _bar("Raccolta differenziata", c.get("differenziata_pct"), c.get("_pct_diff"), "%") + '<p><a href="/classifiche/">Classifiche nazionali</a> · <a href="/fonti/">Fonti e licenze</a></p></section>'
+        return f'<div style="margin:.6rem 0"><strong>{label}: {v}{unit if unit=="%" else " "+unit}</strong> · percentile nazionale {pct}<br><small style="color:#64748b">{fonte}</small><div style="background:#e2e8f0;border-radius:999px;height:10px"><div style="background:#0f766e;height:10px;border-radius:999px;width:{pct}%"></div></div></div>'
+    ind_block = '<section class="section"><h2>Indicatori a colpo d\'occhio</h2>' + _bar("Reddito medio", format_int(c.get("reddito_medio")) if c.get("reddito_medio") else None, c.get("_pct_reddito"), "€", "MEF, anno d\u0027imposta 2024") + _bar("Fibra FTTH", c.get("ftth_pct"), c.get("_pct_ftth"), "%", "AGCOM Broadband Map, 30/09/2026") + _bar("Prezzo case OMI mediano", format_int(c.get("omi_medio")) if c.get("omi_medio") else None, c.get("_pct_omi"), "€/m²", "Agenzia Entrate OMI, 1° semestre 2026") + _bar("Età media", c.get("eta_media"), c.get("_pct_eta"), "anni", "ISTAT POSAS 1/1/2026 (stima)") + _bar("Raccolta differenziata", c.get("differenziata_pct"), c.get("_pct_diff"), "%", "ISPRA via Cruscotto Italia AgID") + '<p><a href="/classifiche/">Classifiche nazionali</a> · <a href="/fonti/">Fonti e licenze</a></p></section>'
     nav_cat = ind_block + f'<section class="section"><div class="action-row"><a class="action-chip" href="/mappa/?c={esc(c["codice_istat"])}">Mostra sulla mappa</a><a class="action-chip" href="/confronta/?a={esc(c["codice_istat"])}">Confronta con altri comuni</a><a class="action-chip" href="#cartolina">Crea la cartolina</a><button class="action-chip" onclick="navigator.clipboard.writeText(location.href);this.textContent=\'Link copiato\'">Copia il link</button></div></section><nav class="section"><strong>Categorie</strong><div class="action-row">' + "".join(f'<a class="cat-chip" href="#{i}">{t}</a>' for i,t in [("amministrazione","Amministrazione"),("casa","Casa e immobili"),("vicini","Comuni vicini e simili"),("economia","Economia"),("elezioni","Elezioni"),("istruzione","Istruzione"),("popolazione","Popolazione"),("salute","Salute e sicurezza"),("servizi-cat","Servizi, trasporti e cultura"),("territorio","Territorio e ambiente")]) + '</div></nav>'
     mappa_block = ""
     if c.get("latitudine") and c.get("_vicini"):
